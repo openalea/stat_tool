@@ -408,7 +408,6 @@ void Curves::remove()
   }
 }
 
-
 /*--------------------------------------------------------------*/
 /**
  *  \brief Destructor of the Curves class.
