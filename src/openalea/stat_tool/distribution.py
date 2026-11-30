@@ -424,9 +424,9 @@ def Gaussian(mean=0., std=1.):
     """
 
     mean = float(mean)
-    variance = float(variance)
-    assert variance > 0
+    std = float(std)
+    assert std > 0
 
     return(_ContinuousParametric(GAUSSIAN.real,
-        mean, variance, 0., 0))
+        mean, std, 0., 0))
 
