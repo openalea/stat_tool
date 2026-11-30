@@ -47,6 +47,7 @@ class data:
     N = 1000
 
     def comp_data(self):
+        """Simulate compound"""
         d1 = Binomial(0, 10, 0.5)
         d2 = NegativeBinomial(0, 1, 0.1)
         comp = Compound(d1, d2)
@@ -111,8 +112,9 @@ class data:
 
 
 class TestSelectStep(data):
-
+    """Test selection with step"""
     def test_select_step_vectors(self):
+        """Test selection with step on vectors"""
         data = self.int_vector_data
         try:
             SelectStep(data, 1, 100)
