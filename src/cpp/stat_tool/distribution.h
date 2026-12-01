@@ -169,6 +169,47 @@ namespace stat_tool {
   };
 
 
+  /// \brief Continuous parametric distribution model
+
+  class STAT_TOOL_API ContinuousParametricModel : public StatInterface , public ContinuousParametric {
+
+    friend class Distribution;  // Hack for Windows
+
+    friend std::ostream& operator<<(std::ostream &os , const ContinuousParametricModel &dist)
+    { return dist.ascii_write(os , false , false); }
+
+  private :
+
+    std::ostream& ascii_write(std::ostream &os , bool exhaustive , bool file_flag) const;
+    bool plot_write(StatError &error , const char *prefix , const char *title ,
+                    const ContinuousParametric *dist) const;
+    MultiPlotSet* get_plotable(const ContinuousParametric *dist) const;
+
+  public :
+
+    ContinuousParametricModel(continuous_parametric iident = GAUSSIAN ,
+                              double ilocation = D_INF , double idispersion = D_DEFAULT ,
+                              double izero_probability = D_DEFAULT , angle_unit iunit = DEGREE)
+    :ContinuousParametric(iident , ilocation , idispersion , izero_probability , iunit) {}
+    ContinuousParametricModel(const ContinuousParametric &dist)
+    :ContinuousParametric(dist) {}
+    ContinuousParametricModel(const ContinuousParametricModel &dist)
+    :ContinuousParametric(dist) {}
+    ~ContinuousParametricModel() {}
+    ContinuousParametricModel& operator=(const ContinuousParametricModel &dist);
+
+    static ContinuousParametricModel* ascii_read(StatError &error , const std::string path);
+
+    std::ostream& line_write(std::ostream &os) const;
+
+    std::ostream& ascii_write(std::ostream &os , bool exhaustive = false) const;
+    bool ascii_write(StatError &error , const std::string path , bool exhaustive = false) const;
+    bool spreadsheet_write(StatError &error , const std::string path) const;
+    bool plot_write(StatError &error , const char *prefix , const char *title = NULL) const;
+    MultiPlotSet* get_plotable() const;
+  };
+
+
 };  // namespace stat_tool
 
 
