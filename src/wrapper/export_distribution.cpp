@@ -676,5 +676,72 @@ void class_continuous_parametric()
 
 }
 
+class ContinuousParametricModelWrap
+{
+
+public:
+
+  static boost::shared_ptr<ContinuousParametricModel> parametric_model_from_file(char* filename)
+  {
+    StatError error;
+    ContinuousParametricModel *model = NULL;
+    model = ContinuousParametricModel::ascii_read(error, filename);
+
+    if(model == NULL) {
+    	stat_tool::wrap_util::throw_error(error);
+    	return NULL;
+    } else
+    	return boost::shared_ptr<ContinuousParametricModel>(model);
+  }
+
+  static boost::shared_ptr<ContinuousParametricModel> parametric_model_from_ident(int iident = I_DEFAULT ,
+          double ilocation = D_INF , double idispersion = D_DEFAULT , double izero_probability = D_DEFAULT)
+  {
+    ContinuousParametricModel *model = NULL;
+    continuous_parametric ident = GAUSSIAN;
+
+    if (iident != I_DEFAULT)
+       ident = continuous_parametric(iident);
+
+    ContinuousParametric dist(ident, ilocation, idispersion, izero_probability);
+    model = new ContinuousParametricModel(dist);
+
+    if(model == NULL) {
+		return NULL;
+	} else
+		return boost::shared_ptr<ContinuousParametricModel>(model);
+  }
+
+  //file_ascii_write wrapping
+  WRAP_METHOD_FILE_ASCII_WRITE(ContinuousParametricModel);
+};
+
+
+void class_continuous_parametric_model()
+{
+
+#define WRAP ContinuousParametricModelWrap
+
+  // ContinuousParametricModel
+  class_< ContinuousParametricModel, bases< ContinuousParametric, StatInterface > >
+  ("_ContinuousParametricModel", "Parametric model", init<const ContinuousParametric &>())
+
+  .def(init <const ContinuousParametricModel& >())
+  .def("__init__", make_constructor(ContinuousParametricModelWrap::parametric_model_from_file))
+  .def("__init__", make_constructor(ContinuousParametricModelWrap::parametric_model_from_ident))
+  .def(self_ns::str(self)) // __str__
+
+    // Output
+  .def("get_plotable", &StatInterface::get_plotable,
+    		return_value_policy< manage_new_object >(),
+    		"Return a plotable (no parameters)")
+  .def("file_ascii_write", WRAP::file_ascii_write,
+    		"Return a string containing the object description")
+    ;
+
+#undef WRAP
+
+}
+
  // class_< Distribution>("_Distribution")
 //     .def(init< boost::python::optional< int > > ())
