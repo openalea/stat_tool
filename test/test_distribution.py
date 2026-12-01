@@ -10,7 +10,8 @@ except ImportError:
 
 from openalea.stat_tool._stat_tool import (
     _DiscreteParametricModel,
-    _ContinuousParametric
+    _ContinuousParametric,
+    _ContinuousParametricModel
     )
 
 from openalea.stat_tool import Estimate
@@ -42,13 +43,41 @@ def data():
 def myi(data):
     return interface(data, "data/distribution1.dist", Distribution)
 
+@pytest.fixture
+def myicontinuous():
+    m = _ContinuousParametricModel(2, -3., 10., 0.)
+    assert m
+    return interface(m, "data/continuous1.dist", _ContinuousParametricModel)
 
 
-def test_constructor_from_file(myi):
-    myi.constructor_from_file()
+def test_constructor_from_file(myicontinuous):
+    myicontinuous.constructor_from_file()
 
-def test_constructor_from_file_failure(myi):
-    myi.constructor_from_file_failure()
+def test_constructor_from_file_failure(myicontinuous):
+    myicontinuous.constructor_from_file_failure()
+
+def test_display(myicontinuous):
+    myicontinuous.display()
+    myicontinuous.display_versus_ascii_write()
+    myicontinuous.display_versus_str()
+
+def test_plot(myicontinuous):
+    myicontinuous.plot()
+
+def test_save(myicontinuous):
+    myicontinuous.save()
+
+def test_plot_write(myicontinuous):
+    myicontinuous.plot_write()
+
+def test_file_ascii_write(myicontinuous):
+    myicontinuous.file_ascii_write()
+
+def test_spreadsheet_write(myicontinuous):
+    myicontinuous.spreadsheet_write()
+
+def test_print(myicontinuous):
+    myicontinuous.print_data()
 
 def test_constructors():
     h = Histogram([1, 2, 3, 4, 5, 6, 1, 2, 3])
@@ -300,7 +329,53 @@ class TestDistribution:
         assert s1 == s3
         #return s1, s2, s3
 
+class TestContinuousModel:
+    """Test the _ContinuousParametricModel class (data-less model)"""
+
+    def test_constructor_from_ident(self):
+        m = _ContinuousParametricModel(2, -3., 10., 0.)
+        assert m
+        assert isinstance(m, _ContinuousParametric)
+
+    def test_constructor_from_file(self):
+        m = _ContinuousParametricModel("data/continuous1.dist")
+        assert m
+        lines = [l for l in str(m).splitlines() if l.strip()]
+        assert lines[0] == "GAUSSIAN   MEAN : -3   STANDARD_DEVIATION : 3"
+        assert "variance: 9" in lines[-1]
+
+    def test_constructor_from_continuous_parametric(self):
+        from openalea.stat_tool.distribution import Gaussian
+
+        d = Gaussian(-3, 10)
+        m = _ContinuousParametricModel(d)
+        assert m
+
+    def test_str(self):
+        m = _ContinuousParametricModel(2, -3., 10., 0.)
+        s = str(m)
+        assert "GAUSSIAN" in s
+        assert "MEAN : -3" in s
+        assert "STANDARD_DEVIATION : 10" in s
+
+    def test_get_plotable(self):
+        m = _ContinuousParametricModel(2, -3., 10., 0.)
+        p = m.get_plotable()
+        assert p
+        assert len(p) == 1
+
+    def test_save_roundtrip(self):
+        m = _ContinuousParametricModel(2, -3., 10., 0.)
+        m.save("test_cont.dat")
+        m2 = _ContinuousParametricModel("test_cont.dat")
+        assert str(m) == str(m2)
+        import os
+
+        os.remove("test_cont.dat")
+
 if __name__ == "__main__":
     T = TestDistribution()
     T.test_neg_binomial()
     T.test_gaussian()
+    C = TestContinuousModel()
+    C.test_constructor_from_ident()
