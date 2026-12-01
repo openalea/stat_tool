@@ -181,6 +181,7 @@ namespace stat_tool {
   private :
 
     std::ostream& ascii_write(std::ostream &os , bool exhaustive , bool file_flag) const;
+    std::ostream& spreadsheet_write(std::ostream &os) const;
     bool plot_write(StatError &error , const char *prefix , const char *title ,
                     const ContinuousParametric *dist) const;
     MultiPlotSet* get_plotable(const ContinuousParametric *dist) const;
