@@ -24,6 +24,7 @@ from openalea.stat_tool._stat_tool import (
     _DiscreteDistributionData,
     _Distribution,
     _ContinuousParametric,
+    _ContinuousParametricModel,
     I_DEFAULT,
     D_DEFAULT,
     D_INF,
@@ -45,6 +46,7 @@ from .enums import (distribution_identifier_type,
 
 __all__ = ["_Distribution",
            "_DiscreteParametricModel",
+           "_ContinuousParametricModel",
            "Distribution",
            "Binomial",
            "Poisson",
@@ -292,6 +294,9 @@ def Multinomial(probabilities):
 
 # Extend _DiscreteParametricModel
 interface.extend_class( _DiscreteParametricModel, interface.StatInterface)
+
+# Extend _ContinuousParametricModel
+interface.extend_class( _ContinuousParametricModel, interface.StatInterface)
 
 # Cast Functions
 

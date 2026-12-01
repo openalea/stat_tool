@@ -223,15 +223,9 @@ ostream& ContinuousParametricModel::ascii_write(ostream &os , bool exhaustive ,
 
 {
   os << "\n";
-  if (file_flag) {
-    os << "# ";
-  }
   ascii_parameter_print(os , file_flag);
 
   os << "\n";
-  if (file_flag) {
-    os << "# ";
-  }
   ascii_characteristic_print(os , file_flag);
 
   if (exhaustive) {
