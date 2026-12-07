@@ -475,13 +475,11 @@ bool ContinuousParametricModel::plot_write(StatError &error , const char *prefix
 /**
  *  \brief Plot of a continuous parametric distribution.
  *
- *  \param[in] dist pointer on a ContinuousParametric object.
- *
  *  \return         MultiPlotSet object.
  */
 /*--------------------------------------------------------------*/
 
-MultiPlotSet* ContinuousParametricModel::get_plotable(const ContinuousParametric *dist) const
+MultiPlotSet* ContinuousParametricModel::get_plotable() const
 
 {
   int i;
@@ -496,9 +494,9 @@ MultiPlotSet* ContinuousParametricModel::get_plotable(const ContinuousParametric
 
   title.str("");
   title << STAT_label[STATL_DISTRIBUTION];
-  if (dist) {
+  /* if (dist) {
     title << " " << STAT_label[STATL_FIT];
-  }
+  }*/
   plot.title = title.str();
 
   plot.border = "15 lw 0";
@@ -527,20 +525,6 @@ MultiPlotSet* ContinuousParametricModel::get_plotable(const ContinuousParametric
   return plot_set;
 }
 
-
-/*--------------------------------------------------------------*/
-/**
- *  \brief Plot of a ContinuousParametricModel object.
- *
- *  \return MultiPlotSet object.
- */
-/*--------------------------------------------------------------*/
-
-MultiPlotSet* ContinuousParametricModel::get_plotable() const
-
-{
-  return get_plotable(NULL);
-}
 
 
 };  // namespace stat_tool

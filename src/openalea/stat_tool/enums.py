@@ -214,8 +214,8 @@ continuous_distribution_identifier_type = {
     }
 
 angle_unit = {
-    "DEGREE", AngleUnit.DEGREE,
-    "RADIAN", AngleUnit.RADIAN,
+    "DEGREE": AngleUnit.DEGREE,
+    "RADIAN": AngleUnit.RADIAN,
     }
 
 keep_type = {

@@ -5,8 +5,11 @@ __version__ = "$Id$"
 
 try:
     from .tools import DISABLE_PLOT, interface
+    from .tools import robust_path as get_shared_data
 except ImportError:
     from tools import DISABLE_PLOT, interface
+    from tools import robust_path as get_shared_data
+
 
 from openalea.stat_tool._stat_tool import (
     _DiscreteParametricModel,
@@ -14,7 +17,11 @@ from openalea.stat_tool._stat_tool import (
     _ContinuousParametricModel
     )
 
-from openalea.stat_tool import Estimate
+from openalea.stat_tool import (
+    Estimate,
+    enums
+)
+
 from openalea.stat_tool.distribution import (
     Binomial,
     Distribution,
@@ -45,10 +52,9 @@ def myi(data):
 
 @pytest.fixture
 def myicontinuous():
-    m = _ContinuousParametricModel(2, -3., 10., 0.)
+    m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
     assert m
     return interface(m, "data/continuous1.dist", _ContinuousParametricModel)
-
 
 def test_constructor_from_file(myicontinuous):
     myicontinuous.constructor_from_file()
@@ -333,39 +339,63 @@ class TestContinuousModel:
     """Test the _ContinuousParametricModel class (data-less model)"""
 
     def test_constructor_from_ident(self):
-        m = _ContinuousParametricModel(2, -3., 10., 0.)
+        m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
         assert m
         assert isinstance(m, _ContinuousParametric)
 
-    def test_constructor_from_file(self):
-        m = _ContinuousParametricModel("data/continuous1.dist")
+    def test_constructor_from_file(self, myicontinuous):
+        m = myicontinuous.constructor_from_file()
         assert m
         lines = [l for l in str(m).splitlines() if l.strip()]
         assert lines[0] == "GAUSSIAN   MEAN : -3   STANDARD_DEVIATION : 3"
         assert "variance: 9" in lines[-1]
 
-    def test_constructor_from_continuous_parametric(self):
-        from openalea.stat_tool.distribution import Gaussian
+    def test_Gamma(self):
+        from openalea.stat_tool.distribution import Gamma
+        d = Gamma(0.2, 1.3)
+        assert d
+        assert d.get_plotable()
 
+    def test_Gaussian(self):
+        from openalea.stat_tool.distribution import Gaussian
         d = Gaussian(-3, 10)
-        m = _ContinuousParametricModel(d)
-        assert m
+        assert d
+        assert d.get_plotable()
+
+    def test_InverseGaussian(self):
+        from openalea.stat_tool.distribution import InverseGaussian
+        d = InverseGaussian(1, 10)
+        assert d
+        assert d.get_plotable()
+
+    def test_VonMises(self):
+        from openalea.stat_tool.distribution import VonMises
+        d = VonMises(-3,10)
+        assert d
+        assert d.get_plotable()
+
+    def test_ZeroInflatedGamma(self):
+        from openalea.stat_tool.distribution import ZeroInflatedGamma
+        d = ZeroInflatedGamma(0.2, 1.3, 0.2)
+        assert d
+        assert d.get_plotable()
 
     def test_str(self):
-        m = _ContinuousParametricModel(2, -3., 10., 0.)
+        m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
         s = str(m)
         assert "GAUSSIAN" in s
         assert "MEAN : -3" in s
         assert "STANDARD_DEVIATION : 10" in s
 
     def test_get_plotable(self):
-        m = _ContinuousParametricModel(2, -3., 10., 0.)
+        from openalea.stat_tool.distribution import VonMises
+        m = VonMises(-3,10)
         p = m.get_plotable()
         assert p
         assert len(p) == 1
 
     def test_save_roundtrip(self):
-        m = _ContinuousParametricModel(2, -3., 10., 0.)
+        m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
         m.save("test_cont.dat")
         m2 = _ContinuousParametricModel("test_cont.dat")
         assert str(m) == str(m2)
@@ -374,8 +404,20 @@ class TestContinuousModel:
         os.remove("test_cont.dat")
 
 if __name__ == "__main__":
+
+    m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+    myicontinuous = interface(m, "data/continuous1.dist", _ContinuousParametricModel)
+    
     T = TestDistribution()
     T.test_neg_binomial()
     T.test_gaussian()
     C = TestContinuousModel()
     C.test_constructor_from_ident()
+    C.test_constructor_from_file(myicontinuous)
+    C.test_get_plotable()
+    C.test_Gamma()
+    C.test_Gaussian()
+    C.test_InverseGaussian()
+    C.test_VonMises()
+    C.test_ZeroInflatedGamma()
+    

@@ -695,15 +695,22 @@ public:
   }
 
   static boost::shared_ptr<ContinuousParametricModel> parametric_model_from_ident(int iident = I_DEFAULT ,
-          double ilocation = D_INF , double idispersion = D_DEFAULT , double izero_probability = D_DEFAULT)
+          double ilocation = D_INF , double idispersion = D_DEFAULT , double izero_probability = D_DEFAULT,
+          int iunit = D_DEFAULT)
   {
     ContinuousParametricModel *model = NULL;
     continuous_parametric ident = GAUSSIAN;
+    angle_unit unit;
+
+    if (iunit = D_DEFAULT)
+      unit = RADIAN;
+    else
+      unit = angle_unit(iunit);
 
     if (iident != I_DEFAULT)
        ident = continuous_parametric(iident);
 
-    ContinuousParametric dist(ident, ilocation, idispersion, izero_probability);
+    ContinuousParametric dist(ident, ilocation, idispersion, izero_probability, unit);
     model = new ContinuousParametricModel(dist);
 
     if(model == NULL) {
