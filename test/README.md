@@ -6,7 +6,7 @@ all                                     TOBEFINALISED
 test_cluster_and_distance_matrix.py     DONE
 test_cluster.py                         DONE
 test_comparison.py                      DONE
-test_compound_functional.py             CHECK DEBUG MODE
+test_compound_functional.py             DONE
 test_compound.py                        DONE
 test_convolution_functional.py          DONE
 test_convolution.py                     DONE

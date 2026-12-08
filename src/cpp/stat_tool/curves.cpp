@@ -393,10 +393,12 @@ Curves::Curves(const Curves &curves , curve_transformation transform , int max_f
 void Curves::remove()
 
 {
-  delete [] index_parameter;
-  delete [] frequency;
+  if (index_parameter != NULL)
+    delete [] index_parameter;
+  if (frequency != NULL)
+    delete [] frequency;
 
-  if (point) {
+  if (point != NULL) {
     int i;
 
     for (i = 0;i < nb_curve;i++) {
@@ -405,7 +407,6 @@ void Curves::remove()
     delete [] point;
   }
 }
-
 
 /*--------------------------------------------------------------*/
 /**
