@@ -118,7 +118,7 @@ void Distribution::convolution(Distribution &dist1 , Distribution &dist2 , int i
 void DiscreteParametric::binomial_computation(int inb_value , distribution_computation mode)
 
 {
-  int i, previous_nb_value;
+  int i, previous_nb_value, new_nb_value;
   int set , subset;
   double failure = 1. - probability , success = probability , ratio , scale , term;
 
@@ -127,15 +127,17 @@ void DiscreteParametric::binomial_computation(int inb_value , distribution_compu
   switch (mode) {
   case STANDARD :
     offset = inf_bound;
-    nb_value = sup_bound + 1;
+    new_nb_value = sup_bound + 1;
     break;
   case RENEWAL :
     offset = MIN(inf_bound , inb_value - 1);
-    nb_value = MIN(sup_bound + 1 , inb_value);
+    new_nb_value = MIN(sup_bound + 1 , inb_value);
     break;
   }
-  if (nb_value > previous_nb_value) 
-    this->pad_tail(nb_value);
+  if (new_nb_value > previous_nb_value)  {
+    this->pad_tail(new_nb_value);
+    nb_value = new_nb_value;
+  }
 
   // null probability values before the lower bound of the support
 
