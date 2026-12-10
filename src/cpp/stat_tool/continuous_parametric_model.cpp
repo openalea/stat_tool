@@ -55,6 +55,39 @@ using namespace boost;
 
 namespace stat_tool {
 
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Constructor of the ContinuousParametricModel class.
+ *         Add an Histogram to an existing instance of ContinuousParametric
+ *
+ *  \param[in] dist         Reference to a ContinuousParametric,
+ *  \param[in] histo        Pointer to a Histogram
+ */
+/*--------------------------------------------------------------*/  
+
+ContinuousParametricModel::ContinuousParametricModel(const ContinuousParametric &dist, 
+                                                     const Histogram* histo)
+: ContinuousParametric(dist) 
+{
+  if (histo == NULL)
+    histogram = NULL;
+  else
+    histogram = new ContinuousDistributionData(*histo);
+}
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Destructor of the ContinuousParametricModel class.
+ */
+/*--------------------------------------------------------------*/
+
+ContinuousParametricModel::~ContinuousParametricModel()
+
+{
+  if (histogram != NULL) {
+    delete histogram; 
+  }
+}
 
 /*--------------------------------------------------------------*/
 /**
@@ -482,7 +515,7 @@ bool ContinuousParametricModel::plot_write(StatError &error , const char *prefix
 MultiPlotSet* ContinuousParametricModel::get_plotable() const
 
 {
-  int i;
+  int i, plot_id = 0;
   double max;
   ostringstream title , legend;
   ContinuousParametricModel model(*this);
@@ -491,6 +524,7 @@ MultiPlotSet* ContinuousParametricModel::get_plotable() const
 
   plot_set = new MultiPlotSet(1);
   MultiPlotSet &plot = *plot_set;
+
 
   title.str("");
   title << STAT_label[STATL_DISTRIBUTION];
@@ -503,19 +537,24 @@ MultiPlotSet* ContinuousParametricModel::get_plotable() const
 
   plot[0].resize(1);
 
+  if (histogram != NULL) {
+    plot[0].resize(2);
+    histogram->plotable_write(plot[0][plot_id++]);
+  }
+
   legend.str("");
   legend << STAT_label[STATL_DISTRIBUTION];
   model.plot_title_print(legend);
-  plot[0][0].legend = legend.str();
+  plot[0][plot_id].legend = legend.str();
 
-  plot[0][0].style = "linespoints";
+  plot[0][plot_id].style = "linespoints";
 
-  model.plotable_write(plot[0][0] , NULL , NULL);
+  model.plotable_write(plot[0][plot_id] , NULL , NULL);
 
   plot[0].xrange = Range(model.min_value , model.max_value);
 
   max = 0.;
-  for (i = 0;i < plot[0][0].get_size();i++) {
+  for (i = 0;i < plot[0][plot_id].get_size();i++) {
     if (plot[0][0].get_y(i) > max) {
       max = plot[0][0].get_y(i);
     }
@@ -526,5 +565,59 @@ MultiPlotSet* ContinuousParametricModel::get_plotable() const
 }
 
 
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Constructor of the ContinuousDistributionData class.
+ *         Add a ContinuousParametric to an existing instance of Histogram
+ *
+ *  \param[in] histo         Reference to a Histogram,
+ *  \param[in] dist          Pointer to a ContinuousParametric
+ */
+/*--------------------------------------------------------------*/  
+
+ContinuousDistributionData::ContinuousDistributionData(const Histogram &histo , 
+                                                       const ContinuousParametric *dist)
+: Histogram(histo) 
+{
+  if (dist == NULL)
+    distribution = NULL;
+  else
+    distribution = new ContinuousParametricModel(*dist);
+}                                                       
+
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Constructor of the ContinuousDistributionData class.
+ *         Add a ContinuousParametricModel to an existing instance of Histogram
+ *
+ *  \param[in] histo         Reference to a Histogram,
+ *  \param[in] dist          Pointer to a ContinuousParametricModel
+ */
+/*--------------------------------------------------------------*/  
+
+ContinuousDistributionData::ContinuousDistributionData(const Histogram &histo , 
+                                                       const ContinuousParametricModel *dist)
+: Histogram(histo) 
+{
+  if (dist == NULL)
+    distribution = NULL;
+  else
+    distribution = new ContinuousParametricModel(*dist);
+}                                                       
+
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Destructor of the ContinuousDistributionData class.
+ */
+/*--------------------------------------------------------------*/
+
+ContinuousDistributionData::~ContinuousDistributionData()
+
+{
+  if (distribution != NULL) 
+    delete distribution; 
+}
 
 };  // namespace stat_tool
