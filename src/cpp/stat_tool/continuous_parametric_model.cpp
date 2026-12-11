@@ -77,6 +77,25 @@ ContinuousParametricModel::ContinuousParametricModel(const ContinuousParametric 
 
 /*--------------------------------------------------------------*/
 /**
+ *  \brief Constructor by copy of the ContinuousParametricModel class.
+ *
+ *  \param[in] dist         reference on a ContinuousParametricModel
+ *  \param[in] data_flag    flag copy of the included ContinousParametricData object.
+ */
+/*--------------------------------------------------------------*/  
+
+ContinuousParametricModel::ContinuousParametricModel(const ContinuousParametricModel &dist, 
+                                                     bool data_flag)
+: ContinuousParametric(dist) 
+{
+  if ((data_flag) && (dist.histogram))
+    histogram = new ContinuousDistributionData(*(dist.histogram), false);
+  else
+    histogram = NULL;
+}
+
+/*--------------------------------------------------------------*/
+/**
  *  \brief Destructor of the ContinuousParametricModel class.
  */
 /*--------------------------------------------------------------*/
@@ -262,7 +281,7 @@ ostream& ContinuousParametricModel::ascii_write(ostream &os , bool exhaustive ,
   ascii_characteristic_print(os , file_flag);
 
   if (exhaustive) {
-    ContinuousParametricModel model(*this);
+    ContinuousParametricModel model(*this, false);
 
     os << "\n";
     if (file_flag) {
@@ -392,14 +411,14 @@ bool ContinuousParametricModel::spreadsheet_write(StatError &error , const strin
  *  \param[in] error  reference on a StatError object,
  *  \param[in] prefix file prefix,
  *  \param[in] title  figure title,
- *  \param[in] dist   pointer on a ContinuousParametric object.
+ *  \param[in] dist   pointer on a ContinuousDistributionData object.
  *
  *  \return           error status.
  */
 /*--------------------------------------------------------------*/
 
 bool ContinuousParametricModel::plot_write(StatError &error , const char *prefix , const char *title ,
-                                           const ContinuousParametric *dist) const
+                                           const ContinuousDistributionData *histo) const
 
 {
   bool status;
@@ -407,7 +426,7 @@ bool ContinuousParametricModel::plot_write(StatError &error , const char *prefix
   double max;
   SinglePlot plot;
   ostringstream *data_file_name;
-  ContinuousParametricModel model(*this);
+  ContinuousParametricModel model(*this, false);
 
 
   error.init();
@@ -491,6 +510,7 @@ bool ContinuousParametricModel::plot_write(StatError &error , const char *prefix
  *  \param[in] error  reference on a StatError object,
  *  \param[in] prefix file prefix,
  *  \param[in] title  figure title.
+ *  \param[in] histo  histogram, if available
  *
  *  \return           error status.
  */
@@ -500,25 +520,27 @@ bool ContinuousParametricModel::plot_write(StatError &error , const char *prefix
                                            const char *title) const
 
 {
-  return plot_write(error , prefix , title , NULL);
+  return plot_write(error , prefix , title , histogram);
 }
 
 
 /*--------------------------------------------------------------*/
 /**
  *  \brief Plot of a continuous parametric distribution.
+ * 
+ *  \param[in] histo  histogram, if available
  *
  *  \return         MultiPlotSet object.
  */
 /*--------------------------------------------------------------*/
 
-MultiPlotSet* ContinuousParametricModel::get_plotable() const
+MultiPlotSet* ContinuousParametricModel::get_plotable(const ContinuousDistributionData *histo) const
 
 {
   int i, plot_id = 0;
   double max;
   ostringstream title , legend;
-  ContinuousParametricModel model(*this);
+  ContinuousParametricModel model(*this, false);
   MultiPlotSet *plot_set;
 
 
@@ -567,6 +589,21 @@ MultiPlotSet* ContinuousParametricModel::get_plotable() const
 
 /*--------------------------------------------------------------*/
 /**
+ *  \brief Plot of a continuous parametric distribution.
+ *
+ *  \return         MultiPlotSet object.
+ */
+/*--------------------------------------------------------------*/
+
+MultiPlotSet* ContinuousParametricModel::get_plotable() const
+
+{
+  return get_plotable(histogram);
+}
+
+
+/*--------------------------------------------------------------*/
+/**
  *  \brief Constructor of the ContinuousDistributionData class.
  *         Add a ContinuousParametric to an existing instance of Histogram
  *
@@ -583,8 +620,38 @@ ContinuousDistributionData::ContinuousDistributionData(const Histogram &histo ,
     distribution = NULL;
   else
     distribution = new ContinuousParametricModel(*dist);
-}                                                       
+}             
 
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Simulation of a ContinuousParametricModel
+ *
+ *  \param[in] error         Reference to a Error object
+ *  \param[in] sample_size   Sample size
+ *  \param[out] histo        Pointer to an Histogram
+ */
+/*--------------------------------------------------------------*/  
+std::vector<double> ContinuousParametricModel::simulation(StatError& error, int sample_size, 
+                                                          ContinuousDistributionData *histo) const
+{
+  std::vector<double> res = ContinuousParametric::simulation(error, sample_size);
+  Histogram *histo1 = NULL;
+
+  if (histo != NULL) {
+    delete histo;
+    histo = NULL;
+  }
+
+  if (error.get_nb_error() == 0) {
+    histo1 = new Histogram(res);
+    histo = new ContinuousDistributionData(*histo1);
+    delete histo1;
+    histo1 = NULL;
+  }
+
+  return res;
+                                               
+}
 
 /*--------------------------------------------------------------*/
 /**
@@ -603,9 +670,32 @@ ContinuousDistributionData::ContinuousDistributionData(const Histogram &histo ,
   if (dist == NULL)
     distribution = NULL;
   else
-    distribution = new ContinuousParametricModel(*dist);
+    distribution = new ContinuousParametricModel(*dist, false);
 }                                                       
 
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Constructor by copy of the ContinuousDistributionData class.
+ *
+ *  \param[in] histo      reference on a ContinuousDistributionData object,
+ *  \param[in] model_flag flag copy of the included ContinousParametricModel object.
+ */
+/*--------------------------------------------------------------*/
+
+ContinuousDistributionData::ContinuousDistributionData(const ContinuousDistributionData &histo,
+                                                       bool model_flag)
+
+:Histogram(histo)
+
+{
+  if ((model_flag) && (histo.distribution)) {
+    distribution = new ContinuousParametricModel(*(histo.distribution), false);
+  }
+  else {
+    distribution = NULL;
+  }
+}
 
 /*--------------------------------------------------------------*/
 /**
@@ -620,4 +710,234 @@ ContinuousDistributionData::~ContinuousDistributionData()
     delete distribution; 
 }
 
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Assignment operator of the ContinuousDistributionData class.
+ *
+ *  \param[in] histo reference on a ContinuousDistributionData object.
+ *
+ *  \return          ContinuousDistributionData object.
+ */
+/*--------------------------------------------------------------*/
+
+ContinuousDistributionData& ContinuousDistributionData::operator=(const ContinuousDistributionData &histo)
+
+{
+  if (&histo != this) {
+    if (distribution != NULL)
+      delete distribution;
+
+    Histogram::copy(histo);
+    if (histo.distribution) {
+      distribution = new ContinuousParametricModel(*(histo.distribution) , false);
+    }
+    else {
+      distribution = NULL;
+    }
+  }
+
+  return *this;
+}
+
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Writing on a single line of a ContinuousDistributionData object.
+ *
+ *  \param[in,out] os stream.
+ */
+/*--------------------------------------------------------------*/
+
+ostream& ContinuousDistributionData::line_write(ostream &os) const
+{  
+  
+  os << STAT_label[STATL_SAMPLE_SIZE] << ": " << nb_element;
+
+  os << "   " << STAT_label[STATL_MIN_VALUE] << ": " << min_value
+     << "   " << STAT_label[STATL_MAX_VALUE] << ": " << max_value;
+
+  return os;
+}
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Writing of a ContinuousDistributionData object in a file.
+ *
+ *  \param[in] error      reference on a StatError object,
+ *  \param[in] path       file path,
+ *  \param[in] exhaustive flag detail level.
+ *
+ *  \return               error status.
+ */
+/*--------------------------------------------------------------*/
+
+std::ostream& ContinuousDistributionData::ascii_write(std::ostream &os, 
+                                                      bool exhaustive) const
+{ return this->Histogram::ascii_print(os, exhaustive); }
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Writing of a ContinuousDistributionData object in a file.
+ *
+ *  \param[in] error      reference on a StatError object,
+ *  \param[in] path       file path,
+ *  \param[in] exhaustive flag detail level.
+ *
+ *  \return               error status.
+ */
+/*--------------------------------------------------------------*/
+bool ContinuousDistributionData::ascii_write(StatError &error , const std::string path , bool exhaustive) const
+{
+  bool status;
+  ofstream out_file(path.c_str());
+
+
+  error.init();
+
+  if (!out_file) {
+    status = false;
+    error.update(STAT_error[STATR_FILE_NAME]);
+  }
+
+  else {
+    status = true;
+    ascii_write(out_file , exhaustive);
+  }
+
+  return status;
+}
+
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Writing of a ContinuousDistributionData object in a file at the spreadsheet format.
+ *
+ *  \param[in] error reference on a StatError object,
+ *  \param[in] path  file path.
+ *
+ *  \return          error status.
+ */
+/*--------------------------------------------------------------*/
+
+bool ContinuousDistributionData::spreadsheet_write(StatError &error, 
+                                                   const string path) const
+
+{
+  bool status;
+  ofstream out_file(path.c_str());
+
+
+  error.init();
+
+  if (!out_file) {
+    status = false;
+    error.update(STAT_error[STATR_FILE_NAME]);
+  }
+
+  else {
+    status = true;
+
+    if (distribution) {
+      distribution->spreadsheet_write(out_file);
+    }
+
+    spreadsheet_print(out_file);
+  }
+
+  return status;
+}
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Extraction of the ContinuousParametricModel object included in
+ *         a ContinuousDistributionData object.
+ *
+ *  \param[in] error reference on a StatError object.
+ *
+ *  \return          ContinuousParametricModel object.
+ */
+/*--------------------------------------------------------------*/
+
+ContinuousParametricModel* ContinuousDistributionData::extract_model(StatError &error) const
+
+{
+  ContinuousParametricModel *dist;
+
+
+  error.init();
+
+  if (!distribution) {
+    dist = NULL;
+    error.update(STAT_error[STATR_NON_EXISTING_DISTRIBUTION]);
+  }
+
+  else {
+    dist = new ContinuousParametricModel(*distribution);
+    dist->histogram = new ContinuousDistributionData(*this , false);
+  }
+
+  return dist;
+}
+
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Plot of a ContinuousDistributionData object using Gnuplot.
+ *
+ *  \param[in] error  reference on a StatError object,
+ *  \param[in] prefix file prefix,
+ *  \param[in] title  figure title.
+ *
+ *  \return           error status.
+ */
+/*--------------------------------------------------------------*/
+
+bool ContinuousDistributionData::plot_write(StatError &error , const char *prefix ,
+                                            const char *title) const
+
+{
+  bool status;
+
+
+  if (distribution) {
+    status = distribution->plot_write(error , prefix , title , this);
+  }
+
+  else {
+    status = Histogram::plot_print(prefix);
+  }
+
+  return status;
+}
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Plot of a ContinuousDistributionData object.
+ *
+ *  \return MultiPlotSet object.
+ */
+/*--------------------------------------------------------------*/
+
+MultiPlotSet* ContinuousDistributionData::get_plotable() const
+
+{
+  MultiPlotSet *plot_set = NULL;
+
+
+  if (distribution) {
+    plot_set = distribution->get_plotable(this);
+  }
+  else {
+    plot_set = new MultiPlotSet(1);
+    MultiPlotSet &plot = *plot_set;
+
+    plot[0].resize(1);
+    Histogram::plotable_write(plot[0][0]);
+  }
+
+  return plot_set;
+}
+
+
 };  // namespace stat_tool
+

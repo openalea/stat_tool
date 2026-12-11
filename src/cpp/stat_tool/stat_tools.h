@@ -1101,6 +1101,8 @@ const double PLOT_RANGE_RATIO = 4.;
     Histogram(const FrequencyDistribution &histo);
     Histogram(const Histogram &histo)
     { copy(histo); }
+    Histogram(const std::vector<double> &data, int inb_bin = 0,
+              double dmin_value = D_INF, double dmax_value = D_INF);
     ~Histogram();
     Histogram& operator=(const Histogram &histo);
 
