@@ -327,7 +327,7 @@ void class_discrete_parametric()
     .def_readonly("get_parameter", &DiscreteParametric::parameter)
     .def_readonly("get_probability", &DiscreteParametric::probability)
     .def(self_ns::str(self))
-    .def("simulate", &DiscreteParametric::simulation, "Simulation one value")
+    .def("simulate", &DiscreteParametric::simulation, "Simulation of one value")
 
     ;
 
@@ -601,3 +601,210 @@ void class_discrete_parametric_model()
 */
 #undef WRAP
 }
+
+
+
+class ContinuousParametricWrap
+{
+
+public:
+
+    static int get_ident(const ContinuousParametric& Model)
+    { return int(Model.ident); }
+
+    static boost::shared_ptr<ContinuousParametric> parametric_model_from_ident(int iident, 
+      double ilocation = D_INF, double idispersion = D_DEFAULT, double izero_probability = D_DEFAULT, 
+      int iunit = int(DEGREE))
+    {
+      continuous_parametric ident = continuous_parametric(iident);
+      angle_unit unit = angle_unit(iunit);
+      ContinuousParametric *dist = NULL;
+
+      dist = new ContinuousParametric(ident, ilocation, idispersion, izero_probability, unit);
+      return boost::shared_ptr<ContinuousParametric>(dist);
+    }
+
+    static double simulation1(const ContinuousParametric& dist)
+    {
+      return dist.simulation();
+    }
+
+    static boost::python::list simulation(const ContinuousParametric& dist, int sample_size)
+    {
+      int i;
+      double val;
+      StatError error;
+      boost::python::list ret;
+      std::vector<double> sim;
+
+      sim = dist.simulation(error, sample_size);
+      if (sim.size() == sample_size) {
+        for (i=0; i < sample_size; i++) {
+          val = sim[i];
+          ret.append(val);
+        }
+      } else {
+        stat_tool::wrap_util::throw_error(error);
+      }
+      return ret;
+    }
+};
+ 
+void class_continuous_parametric()
+{
+
+#define WRAP ContinuousParametricWrap
+
+  // DiscreteParametric base class
+  class_< ContinuousParametric >("_ContinuousParametric" )
+    .def(init< const ContinuousParametric&>())
+    .def("__init__", make_constructor(ContinuousParametricWrap::parametric_model_from_ident))
+    // .def("ascii_parameter_print", &ContinuousParametric::ascii_parameter_print, "Print parameters")
+    .def("get_ident", ContinuousParametricWrap::get_ident)
+    .def("get_plotable", &StatInterface::get_plotable,
+    		return_value_policy< manage_new_object >(),
+    		"Return a plotable (no parameters)")    
+    // .def(self_ns::str(self))
+    .def("simulate", WRAP::simulation1, "Simulation of one value")
+    .def("simulate", WRAP::simulation,
+    		args("nb_value"),
+    		"Simulate values")    
+    ;
+
+  
+#undef WRAP
+
+}
+
+class ContinuousParametricModelWrap
+{
+
+public:
+
+  static boost::shared_ptr<ContinuousParametricModel> parametric_model_from_file(char* filename)
+  {
+    StatError error;
+    ContinuousParametricModel *model = NULL;
+    model = ContinuousParametricModel::ascii_read(error, filename);
+
+    if(model == NULL) {
+    	stat_tool::wrap_util::throw_error(error);
+    	return NULL;
+    } else
+    	return boost::shared_ptr<ContinuousParametricModel>(model);
+  }
+
+  static boost::shared_ptr<ContinuousParametricModel> parametric_model_from_ident(int iident = I_DEFAULT ,
+          double ilocation = D_INF , double idispersion = D_DEFAULT , double izero_probability = D_DEFAULT,
+          int iunit = D_DEFAULT)
+  {
+    ContinuousParametricModel *model = NULL;
+    continuous_parametric ident = GAUSSIAN;
+    angle_unit unit;
+
+    if (iunit = D_DEFAULT)
+      unit = RADIAN;
+    else
+      unit = angle_unit(iunit);
+
+    if (iident != I_DEFAULT)
+       ident = continuous_parametric(iident);
+
+    ContinuousParametric dist(ident, ilocation, idispersion, izero_probability, unit);
+    model = new ContinuousParametricModel(dist, false);
+
+    if(model == NULL) {
+		return NULL;
+	} else
+		return boost::shared_ptr<ContinuousParametricModel>(model);
+  }
+
+  //file_ascii_write wrapping
+  WRAP_METHOD_FILE_ASCII_WRITE(ContinuousParametricModel);
+
+  static boost::python::list simulation(const ContinuousParametricModel& dist, int sample_size)
+
+    {
+      int i;
+      double val;
+      StatError error;
+      boost::python::list sim_list;
+      std::vector<double> sim;
+      ContinuousDistributionData *histo = NULL;
+
+      sim = dist.simulation(error, sample_size, histo);
+      if (sim.size() == sample_size) {
+        for (i=0; i < sample_size; i++) {
+          val = sim[i];
+          sim_list.append(val);
+        }
+      } else {
+        stat_tool::wrap_util::throw_error(error);
+      }
+
+      // sim_list.append(boost::shared_ptr<ContinuousDistributionData>(histo));
+      return sim_list;
+    }
+
+};
+
+
+void class_continuous_parametric_model()
+{
+
+#define WRAP ContinuousParametricModelWrap
+
+  // ContinuousParametricModel
+  class_< ContinuousParametricModel, bases< ContinuousParametric, StatInterface > >
+  ("_ContinuousParametricModel", "Parametric model", init<const ContinuousParametric &>())
+
+  .def(init <const ContinuousParametricModel& >())
+  .def("__init__", make_constructor(ContinuousParametricModelWrap::parametric_model_from_file))
+  .def("__init__", make_constructor(ContinuousParametricModelWrap::parametric_model_from_ident))
+  .def(self_ns::str(self)) // __str__
+
+    // Output
+  .def("get_plotable", &StatInterface::get_plotable,
+    		return_value_policy< manage_new_object >(),
+    		"Return a plotable (no parameters)")
+  .def("file_ascii_write", WRAP::file_ascii_write,
+    		"Return a string containing the object description")
+  .def("simulate", WRAP::simulation,
+    		args("nb_value, histogram"),
+    		"Simulate values and get histogram")
+
+    ;
+
+#undef WRAP
+
+}
+
+/* class ContinuousDistributionDataWrap
+{
+
+public:
+
+};*/
+
+
+void class_continuous_distribution_data()
+{
+
+#define WRAP ContinuousDistributionDataModelWrap
+
+  // ContinuousDistributionData
+  class_< ContinuousDistributionData, bases< Histogram, StatInterface > >
+  ("_ContinuousDistributionData", "Histogram with Parametric model", init<const ContinuousDistributionData &>())
+
+  .def(init <const ContinuousDistributionData& >())
+
+  .def("get_plotable", &StatInterface::get_plotable,
+    		return_value_policy< manage_new_object >(),
+    		"Return a plotable (no parameters)")
+    ;
+
+#undef WRAP
+
+}
+ // class_< Distribution>("_Distribution")
+//     .def(init< boost::python::optional< int > > ())

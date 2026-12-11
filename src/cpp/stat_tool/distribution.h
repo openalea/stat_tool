@@ -46,6 +46,7 @@
 namespace stat_tool {
 
   class DiscreteDistributionData;
+  class ContinuousDistributionData;
 
   /// \brief Discrete parametric distribution with pointer on DiscreteDistributionData
 
@@ -167,6 +168,102 @@ namespace stat_tool {
 
     DiscreteParametric* get_distribution() const { return distribution; }
   };
+
+
+  /// \brief Continuous parametric distribution model
+
+  class STAT_TOOL_API ContinuousParametricModel : public StatInterface , public ContinuousParametric {
+
+    friend class Distribution;  // Hack for Windows
+    friend class ContinuousDistributionData;  // Hack for Windows
+
+    friend std::ostream& operator<<(std::ostream &os , const ContinuousParametricModel &dist)
+    { return dist.ascii_write(os , false , false); }
+
+  private :
+
+    ContinuousDistributionData *histogram;  // pointer on a ContinuousDistributionData object
+
+    std::ostream& ascii_write(std::ostream &os , bool exhaustive , bool file_flag) const;
+    std::ostream& spreadsheet_write(std::ostream &os) const;
+    bool plot_write(StatError &error , const char *prefix , const char *title ,
+                    const ContinuousDistributionData *histo) const;    
+    MultiPlotSet* get_plotable(const ContinuousDistributionData *histo) const;
+    
+  public :
+
+    ContinuousParametricModel(continuous_parametric iident = GAUSSIAN ,
+                              double ilocation = D_INF , double idispersion = D_DEFAULT ,
+                              double izero_probability = D_DEFAULT , angle_unit iunit = DEGREE)
+    :ContinuousParametric(iident , ilocation , idispersion , izero_probability , iunit)
+       {histogram = NULL; }
+    ContinuousParametricModel(const ContinuousParametric &dist)
+    :ContinuousParametric(dist) {histogram = NULL; }
+    ContinuousParametricModel(const ContinuousParametric &dist,
+                              const Histogram* histo);
+    ContinuousParametricModel(const ContinuousParametricModel &dist,
+                              bool data_flag = true);
+    ~ContinuousParametricModel();
+    ContinuousParametricModel& operator=(const ContinuousParametricModel &dist);
+
+    static ContinuousParametricModel* ascii_read(StatError &error , const std::string path);
+
+    std::ostream& line_write(std::ostream &os) const;
+
+    std::ostream& ascii_write(std::ostream &os , bool exhaustive = false) const;
+    bool ascii_write(StatError &error , const std::string path , bool exhaustive = false) const;
+    bool spreadsheet_write(StatError &error , const std::string path) const;
+    bool plot_write(StatError &error, const char *prefix, const char *title = NULL) const;
+    MultiPlotSet* get_plotable() const;
+
+    std::vector<double> simulation(StatError& error, int sample_size, 
+                                   ContinuousDistributionData *histo) const;
+                                   
+    ContinuousDistributionData* get_histogram() const { return histogram; }
+  };
+
+  /// \brief Histogram (for ContinuousParametricModel)
+
+  class STAT_TOOL_API ContinuousDistributionData : public StatInterface , public Histogram {
+
+    friend class ContinuousParametricModel;
+
+    friend std::ostream& operator<<(std::ostream &os , const ContinuousDistributionData &histo)
+    { return histo.Histogram::ascii_print(os); }
+
+  private :
+
+    ContinuousParametricModel *distribution;  // pointer on a ContinuousParametricModel object
+
+  public :
+
+    ContinuousDistributionData(int inb_bin = 0)
+    :Histogram(inb_bin) { distribution = NULL; }
+    ContinuousDistributionData(const FrequencyDistribution &histo)
+    :Histogram(histo) { distribution = NULL; }
+    ContinuousDistributionData(const Histogram &histo)
+    :Histogram(histo) { distribution = NULL; }
+    ContinuousDistributionData(const Histogram &histo , const ContinuousParametric *dist);
+    ContinuousDistributionData(const Histogram &histo , const ContinuousParametricModel *dist);
+    ContinuousDistributionData(const ContinuousDistributionData &histo , bool model_flag = true);
+    ~ContinuousDistributionData();
+    ContinuousDistributionData& operator=(const ContinuousDistributionData &histo);
+
+    ContinuousParametricModel* extract_model(StatError &error) const;
+
+    std::ostream& line_write(std::ostream &os) const;
+    std::ostream& ascii_write(std::ostream &os , bool exhaustive = false) const;
+    bool ascii_write(StatError &error , const std::string path , bool exhaustive = false) const;
+    bool spreadsheet_write(StatError &error , const std::string path) const;
+
+    /// @brief  Plot of a DiscreteDistributionData object using Gnuplot
+    bool plot_write(StatError &error , const char *prefix , const char *title = NULL) const;
+    /// @brief Plot of a ContinuousDistributionData object
+    MultiPlotSet* get_plotable() const;
+
+    ContinuousParametricModel* get_distribution() const { return distribution; }
+  };
+
 
 
 };  // namespace stat_tool

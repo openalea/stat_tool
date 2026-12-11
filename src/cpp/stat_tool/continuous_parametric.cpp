@@ -2140,6 +2140,7 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
   int i;
   int nb_step;
   double histo_scale , step , buff , value , max , *frequency;
+  std::vector<double> values;
 
 
   if (histo1) {
@@ -2162,6 +2163,8 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
       frequency = new double[1];
       frequency[0] = histo_scale;
       max = frequency[0];
+      values.resize(1);
+      values[0] = 0;
     }
 
     else {
@@ -2188,12 +2191,14 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
 
       nb_step = (int)(max_value / step) + 1;
       frequency = new double[nb_step];
+      values.resize(nb_step);
 
       value = 0.;
       max = 0.;
       for (i = 0;i < nb_step;i++) {
         frequency[i] = pdf(dist , value) * histo_scale;
-        value += step;
+        values[i] = value;
+        value += step;        
 
         if (frequency[i] > max) {
           max = frequency[i];
@@ -2229,11 +2234,13 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
     nb_step = (int)(max_value / step) + 1;
     frequency = new double[nb_step];
 
+    values.resize(nb_step);
     value = 0.;
     max = 0.;
     for (i = 0;i < nb_step;i++) {
       frequency[i] = pdf(dist , value) * histo_scale;
-      value += step;
+      values[i] = value;
+      value += step;      
       if (frequency[i] > max) {
         max = frequency[i];
       }
@@ -2274,42 +2281,20 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
     nb_step = (int)(MAX(max_value - location , location - min_value) / step) + 1;
     frequency = new double[nb_step * 2 - 1];
 
-    value = location;
-    i = 0;
-    while (value < MAX(max_value , 2 * location - min_value)) {
-      frequency[i++] = pdf(dist , value) * histo_scale;
-      value += step;
+    values.resize(nb_step * 2 - 1);
+
+    values[0] = min_value;
+    for (i = 1; i < nb_step * 2 - 1; i++) {
+      values[i] = values[i-1] + step;
+      frequency[i] = pdf(dist , values[i]) * histo_scale;
     }
-
-    max = frequency[0];
-
-#   ifdef DEBUG
-    cout << "\nNB_STEP: " << i << " | " << nb_step << endl; 
-#   endif
-
-    nb_step = i;
-    buff = frequency[nb_step - 1];
-    for (i = 0;i < nb_step - 1;i++) {
-      frequency[nb_step - 1 + i] = frequency[i];
-    }
-    frequency[2 * (nb_step - 1)] = buff;
-    for (i = 1;i < nb_step;i++) {
-      frequency[nb_step - 1 - i] = frequency[nb_step - 1 + i];
-    }
-
-    value = location - (nb_step - 1) * step;
-
-#   ifdef DEBUG
-    cout << "\nMIN_VALUE: " << value << " | " << min_value << endl; 
-#   endif
-
-    nb_step = 2 * nb_step - 1;
     break;
   }
 
   case VON_MISES : {
     frequency = new double[VON_MISES_NB_STEP];
     min_value = 0.;
+    values.resize(VON_MISES_NB_STEP);
 
     switch (unit) {
 
@@ -2318,10 +2303,12 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
       step = max_value / VON_MISES_NB_STEP;
 
       value = 0.;
+      
       for (i = 0;i < VON_MISES_NB_STEP;i++) {
         frequency[i] = exp(dispersion * cos((value - location) * M_PI / 180)) * histo_scale /
                        (360 * cyl_bessel_i(0 , dispersion));
-        value += step;
+        values[i] = value;
+        value += step;        
       }
       break;
     }
@@ -2334,6 +2321,7 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
       for (i = 0;i < VON_MISES_NB_STEP;i++) {
         frequency[i] = exp(dispersion * cos(value - location)) * histo_scale /
                        (2 * M_PI * cyl_bessel_i(0 , dispersion));
+        values[i] = value;
         value += step;
       }
       break;
@@ -2355,6 +2343,8 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
       frequency = new double[1];
       frequency[0] = histo_scale;
       max = frequency[0];
+      values.resize(1);
+      values[0] = 0;
     }
 
     else {
@@ -2381,6 +2371,7 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
 
       nb_step = (int)(max_value / step) + 1;
       frequency = new double[nb_step];
+      values.resize(nb_step);
 
       value = 0.;
       frequency[0] = zero_probability * histo_scale;
@@ -2389,6 +2380,7 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
       for (i = 1;i < nb_step;i++) {
         value += step;
         frequency[i] = (1. - zero_probability) * pdf(dist , value) * histo_scale;
+        values[i] = value;
 
         if (frequency[i] > max) {
           max = frequency[i];
@@ -2399,9 +2391,9 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
   }
   }
 
-  for (i = 0;i < nb_step;i++) {
-    plot.add_point(value , frequency[i]);
-    value += step;
+  for (i = 0;i < values.size();i++) {
+    plot.add_point(values[i] , frequency[i]);
+    // value += step;
   }
 
   delete [] frequency;
@@ -3934,13 +3926,14 @@ double Vectors::continuous_parametric_estimation(int variable , continuous_param
 
 /*--------------------------------------------------------------*/
 /**
- *  \brief Simulation using a continuous distribution.
+ *  \brief Simulation using a continuous distribution 
+ * (may modify) the instance
  *
  *  \return generated value.
  */
 /*--------------------------------------------------------------*/
 
-double ContinuousParametric::simulation()
+double ContinuousParametric::simulation_non_const() 
 
 {
   int i;
@@ -4096,5 +4089,54 @@ double ContinuousParametric::simulation()
   return value;
 }
 
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Simulation using a continuous distribution 
+ *
+ *  \return generated value.
+ */
+/*--------------------------------------------------------------*/
+
+double ContinuousParametric::simulation() const
+{
+  
+  ContinuousParametric *dist = new ContinuousParametric(*this);
+  double val;
+
+  val = dist->simulation_non_const();
+
+  delete dist;
+  return val;
+}
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Simulation of sample using a continuous distribution 
+ *
+ *  \return generated values.
+ */
+/*--------------------------------------------------------------*/
+
+std::vector<double> ContinuousParametric::simulation(StatError& error, int sample_size) const
+{
+  ContinuousParametric *dist = NULL;
+  std::vector<double> val(0);
+  int i;
+
+  error.init();
+
+  if (sample_size <= 0)
+      error.update(STAT_error[STATR_SAMPLE_SIZE]);
+  else  {
+      dist = new ContinuousParametric(*this);
+      val.resize(sample_size);
+      for (i = 0; i < sample_size; i++)
+        val[i] = dist->simulation_non_const();
+      delete dist;
+  }
+
+  return val;
+}
 
 };  // namespace stat_tool
