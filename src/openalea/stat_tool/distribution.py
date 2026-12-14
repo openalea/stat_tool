@@ -25,6 +25,7 @@ from openalea.stat_tool._stat_tool import (
     _Distribution,
     # _ContinuousParametric,
     _ContinuousParametricModel,
+    _ContinuousDistributionData,
     I_DEFAULT,
     D_DEFAULT,
     D_INF,
@@ -47,6 +48,7 @@ from .enums import (distribution_identifier_type,
 __all__ = ["_Distribution",
            "_DiscreteParametricModel",
            "_ContinuousParametricModel",
+           "_ContinuousDistributionData",
            "Distribution",
            "Binomial",
            "Poisson",
@@ -297,6 +299,9 @@ interface.extend_class( _DiscreteParametricModel, interface.StatInterface)
 
 # Extend _ContinuousParametricModel
 interface.extend_class( _ContinuousParametricModel, interface.StatInterface)
+
+# Extend _ContinuousDistributionData
+interface.extend_class( _ContinuousDistributionData, interface.StatInterface)
 
 # Cast Functions
 

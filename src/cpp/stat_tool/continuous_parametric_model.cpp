@@ -624,17 +624,19 @@ ContinuousDistributionData::ContinuousDistributionData(const Histogram &histo ,
 
 /*--------------------------------------------------------------*/
 /**
- *  \brief Simulation of a ContinuousParametricModel
+ *  \brief Simulation of a ContinuousParametricModel.
+ *         Return a Histogram (ContinuousDistributionData) and the 
+ *         Simulated values
  *
  *  \param[in] error         Reference to a Error object
  *  \param[in] sample_size   Sample size
- *  \param[out] histo        Pointer to an Histogram
  */
 /*--------------------------------------------------------------*/  
-std::vector<double> ContinuousParametricModel::simulation(StatError& error, int sample_size, 
-                                                          ContinuousDistributionData *histo) const
+std::pair<ContinuousDistributionData, std::vector<double> > ContinuousParametricModel::simulation(StatError& error, 
+                                                                                                  int sample_size) const
 {
   std::vector<double> res = ContinuousParametric::simulation(error, sample_size);
+  ContinuousDistributionData *histo = NULL;
   Histogram *histo1 = NULL;
 
   if (histo != NULL) {
@@ -649,7 +651,7 @@ std::vector<double> ContinuousParametricModel::simulation(StatError& error, int 
     histo1 = NULL;
   }
 
-  return res;
+  return std::pair<ContinuousDistributionData, std::vector<double> >(*histo, res);
                                                
 }
 

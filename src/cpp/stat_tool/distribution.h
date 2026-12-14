@@ -216,8 +216,8 @@ namespace stat_tool {
     bool plot_write(StatError &error, const char *prefix, const char *title = NULL) const;
     MultiPlotSet* get_plotable() const;
 
-    std::vector<double> simulation(StatError& error, int sample_size, 
-                                   ContinuousDistributionData *histo) const;
+    std::pair<ContinuousDistributionData, std::vector<double> > simulation(StatError& error, 
+                                                                           int sample_size) const;
                                    
     ContinuousDistributionData* get_histogram() const { return histogram; }
   };

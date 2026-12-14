@@ -14,7 +14,8 @@ except ImportError:
 from openalea.stat_tool._stat_tool import (
     _DiscreteParametricModel,
     _ContinuousParametric,
-    _ContinuousParametricModel
+    _ContinuousParametricModel,
+    _ContinuousDistributionData,
     )
 
 from openalea.stat_tool import (
@@ -243,9 +244,9 @@ class TestDistribution:
         set_seed(0)
         d1 = ContinuousDistribution("GAUSSIAN", -3, 10)
         val = d1.simulate(1000)
-        # sim, hist = val[0], val[1]
-        # assert sim
-        # assert hist
+        sim, hist = val[0], val[1]
+        assert sim
+        assert hist
         assert isinstance(d1, _ContinuousParametric)
         d2 = Gaussian(-3, 10)
         assert d2

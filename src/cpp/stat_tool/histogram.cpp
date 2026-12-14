@@ -154,13 +154,15 @@ Histogram::Histogram(const std::vector<double> &data, int inb_bin,
     status = false;
 
   if ((status) && (inb_bin <= 0))
-      inb_bin = round(log(n)/log(2)+1);
+    nb_bin = round(log(n)/log(2)+1);
+  else
+    nb_bin = inb_bin;
   
   if (status) {
 
     std::sort(data_copy.begin(), data_copy.end());
-    max_data = data_copy[0];
-    min_data = data_copy[data_copy.size()-1];
+    min_data = data_copy[0];
+    max_data = data_copy[data_copy.size()-1];
     range = max_data - min_data;
     if ((dmin_value > min_data) ||
         (dmin_value == D_INF))
@@ -179,7 +181,7 @@ Histogram::Histogram(const std::vector<double> &data, int inb_bin,
     frequency = new int[nb_bin];
     
     for (b = 0; b < nb_bin; b++)
-      frequency[i] = 0;
+      frequency[b] = 0;
 
     b = 0; // current bin
     max = 0;

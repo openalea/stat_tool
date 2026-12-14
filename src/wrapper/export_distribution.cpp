@@ -728,22 +728,26 @@ public:
       int i;
       double val;
       StatError error;
-      boost::python::list sim_list;
-      std::vector<double> sim;
+      boost::python::list sim_list, res;
+      std::vector<double> *sim_vec = NULL;
       ContinuousDistributionData *histo = NULL;
+      std::pair<ContinuousDistributionData, std::vector<double> > sim;
 
-      sim = dist.simulation(error, sample_size, histo);
-      if (sim.size() == sample_size) {
+      sim = dist.simulation(error, sample_size);
+      histo = new ContinuousDistributionData(sim.first);
+      sim_vec = &sim.second;
+      res.append(boost::shared_ptr<ContinuousDistributionData>(histo));
+      if (sim_vec->size() == sample_size) {
         for (i=0; i < sample_size; i++) {
-          val = sim[i];
+          val = (*sim_vec)[i];
           sim_list.append(val);
         }
       } else {
         stat_tool::wrap_util::throw_error(error);
       }
 
-      // sim_list.append(boost::shared_ptr<ContinuousDistributionData>(histo));
-      return sim_list;
+      res.append(sim_list);
+      return res;
     }
 
 };
@@ -770,7 +774,7 @@ void class_continuous_parametric_model()
   .def("file_ascii_write", WRAP::file_ascii_write,
     		"Return a string containing the object description")
   .def("simulate", WRAP::simulation,
-    		args("nb_value, histogram"),
+    		args("nb_value"),
     		"Simulate values and get histogram")
 
     ;
