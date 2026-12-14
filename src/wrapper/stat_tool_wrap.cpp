@@ -82,6 +82,8 @@ BOOST_PYTHON_MODULE(_stat_tool) {
   class_discrete_parametric_model();
   class_continuous_parametric();
   class_continuous_parametric_model();
+  class_histogram();
+  class_continuous_distribution_data();
 
   // depends on discrete_parametric
   class_forward();

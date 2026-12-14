@@ -655,7 +655,7 @@ void class_continuous_parametric()
 
 #define WRAP ContinuousParametricWrap
 
-  // DiscreteParametric base class
+  // ContinuousParametric base class
   class_< ContinuousParametric >("_ContinuousParametric" )
     .def(init< const ContinuousParametric&>())
     .def("__init__", make_constructor(ContinuousParametricWrap::parametric_model_from_ident))
@@ -714,8 +714,8 @@ public:
     model = new ContinuousParametricModel(dist, false);
 
     if(model == NULL) {
-		return NULL;
-	} else
+      return NULL;
+    } else
 		return boost::shared_ptr<ContinuousParametricModel>(model);
   }
 
@@ -783,18 +783,19 @@ void class_continuous_parametric_model()
 
 }
 
-/* class ContinuousDistributionDataWrap
+void class_histogram()
 {
 
-public:
+  // ContinuousDistributionData
+  class_< Histogram >
+  ("_Histogram", "Histogram", init<const Histogram &>())
 
-};*/
-
+  .def(init <const Histogram& >())    
+  ;
+}
 
 void class_continuous_distribution_data()
 {
-
-#define WRAP ContinuousDistributionDataModelWrap
 
   // ContinuousDistributionData
   class_< ContinuousDistributionData, bases< Histogram, StatInterface > >
@@ -802,13 +803,15 @@ void class_continuous_distribution_data()
 
   .def(init <const ContinuousDistributionData& >())
 
+  .def(self_ns::str(self)) // __str__
+
   .def("get_plotable", &StatInterface::get_plotable,
     		return_value_policy< manage_new_object >(),
     		"Return a plotable (no parameters)")
     ;
-
-#undef WRAP
+    
 
 }
  // class_< Distribution>("_Distribution")
 //     .def(init< boost::python::optional< int > > ())
+
