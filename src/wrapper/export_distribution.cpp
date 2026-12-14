@@ -722,7 +722,7 @@ public:
   //file_ascii_write wrapping
   WRAP_METHOD_FILE_ASCII_WRITE(ContinuousParametricModel);
 
-  static boost::python::list simulation(const ContinuousParametricModel& dist, int sample_size)
+/*  static boost::python::list simulation(const ContinuousParametricModel& dist, int sample_size)
 
     {
       int i;
@@ -749,7 +749,20 @@ public:
       res.append(sim_list);
       return res;
     }
+*/
+static boost::shared_ptr<ContinuousDistributionData> simulation(const ContinuousParametricModel& dist, int sample_size)
 
+    {
+      int i;
+      double val;
+      StatError error;
+      std::pair<ContinuousDistributionData, std::vector<double> > sim;
+      ContinuousDistributionData *histo = NULL;
+
+      sim = dist.simulation(error, sample_size);
+      histo = new ContinuousDistributionData(sim.first);
+      return boost::shared_ptr<ContinuousDistributionData>(histo);
+    }
 };
 
 

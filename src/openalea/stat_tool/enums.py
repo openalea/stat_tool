@@ -27,7 +27,8 @@ from openalea.stat_tool._stat_tool import (
     _Regression,
     _MultivariateMixture,
     _MultivariateMixtureData,
-    _ContinuousParametric
+    _ContinuousParametric,
+    _ContinuousDistributionData
     )
 
 # map to enumerate in boost python
@@ -243,7 +244,8 @@ histogram_types = [ _FrequencyDistribution,
                     _DiscreteMixtureData,
                     _CompoundData,
                     _ConvolutionData,
-                    _DiscreteDistributionData]
+                    _DiscreteDistributionData,
+                    _ContinuousDistributionData]
 
 
 model_distribution_types = [ _DiscreteMixture,

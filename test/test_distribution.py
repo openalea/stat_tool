@@ -36,7 +36,7 @@ from openalea.stat_tool.distribution import (
     Gaussian,
     set_seed,
 )
-from openalea.stat_tool.histogram import Histogram
+from openalea.stat_tool.histogram import Histogram, ContinuousHistogram
 
 import pytest
 
@@ -240,12 +240,18 @@ class TestDistribution:
         m = d.simulate(1000).extract_model()
         assert isinstance(m, _DiscreteParametricModel)
 
+    def test_gaussian_display(self):
+        """Display a Gaussian distribution"""
+        d1 = ContinuousDistribution("GAUSSIAN", -3, 10)
+        d1.display()
+
     def test_gaussian(self):
         set_seed(0)
         d1 = ContinuousDistribution("GAUSSIAN", -3, 10)
-        val = d1.simulate(1000)
-        hist, sim = val[0], val[1]
-        assert sim
+        val = d1.simulate(1000)        
+        # hist, sim = val[0], val[1]
+        hist = ContinuousHistogram(val)
+        # assert sim
         assert hist
         assert isinstance(d1, _ContinuousParametric)
         d2 = Gaussian(-3, 10)

@@ -20,13 +20,15 @@ __version__ = "$Id$"
 
 from . import interface
 
-from openalea.stat_tool._stat_tool import _DiscreteDistributionData
+from openalea.stat_tool._stat_tool import _DiscreteDistributionData, _ContinuousDistributionData
 
 # Extend _DistributionData class dynamically
 interface.extend_class(_DiscreteDistributionData, interface.StatInterface)
 
 __all__ = ["_DiscreteDistributionData",
            "Histogram",
+           "_ContinuousDistributionData",
+           "ContinuousHistogram",
            ]
 
 
@@ -89,5 +91,15 @@ def Histogram(*args):
     # Histogram(1,2,3)
     else:
         ret = _DiscreteDistributionData(list(args))
+
+    return ret
+
+
+def ContinuousHistogram(histo):
+    """Construction of a Histogram from an object of type
+    _ContinuousDistributionData
+    """
+
+    ret = ContinuousDistributionData(histo)
 
     return ret
