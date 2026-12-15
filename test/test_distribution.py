@@ -243,7 +243,7 @@ class TestDistribution:
     def test_gaussian_display(self):
         """Display a Gaussian distribution"""
         d1 = ContinuousDistribution("GAUSSIAN", -3, 10)
-        d1.display()
+        assert(d1.display()[1:9]) == "GAUSSIAN"
 
     def test_gaussian(self):
         set_seed(0)
@@ -421,6 +421,7 @@ if __name__ == "__main__":
     T = TestDistribution()
     T.test_neg_binomial()
     T.test_gaussian()
+    T.test_gaussian_display()        
     C = TestContinuousModel()
     C.test_constructor_from_ident()
     C.test_constructor_from_file(myicontinuous)

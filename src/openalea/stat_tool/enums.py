@@ -28,6 +28,7 @@ from openalea.stat_tool._stat_tool import (
     _MultivariateMixture,
     _MultivariateMixtureData,
     _ContinuousParametric,
+    _ContinuousParametricModel,
     _ContinuousDistributionData
     )
 
@@ -253,6 +254,7 @@ model_distribution_types = [ _DiscreteMixture,
                             _Convolution,
                             _DiscreteParametricModel,
                             _ContinuousParametric,
+                            _ContinuousParametricModel,
                             _Distribution]
 
 all_stat_tool_types  = [_FrequencyDistribution,
@@ -272,7 +274,9 @@ all_stat_tool_types  = [_FrequencyDistribution,
                         _Regression,
                         _MultivariateMixture,
                         _MultivariateMixtureData,
-                        _ContinuousParametric
+                        _ContinuousParametric,
+                        _ContinuousParametricModel,
+                        _ContinuousDistributionData
                         ]
 
 

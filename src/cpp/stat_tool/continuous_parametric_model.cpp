@@ -131,6 +131,40 @@ ContinuousParametricModel& ContinuousParametricModel::operator=(const Continuous
 
 /*--------------------------------------------------------------*/
 /**
+ *  \brief Extraction of the ContinuousDistributionData object included in
+ *         a ContinuousParametricModel object.
+ *
+ *  \param[in] error reference on a StatError object.
+ *
+ *  \return          ContinuousDistributionData object.
+ */
+/*--------------------------------------------------------------*/
+
+ContinuousDistributionData* ContinuousParametricModel::extract_data(StatError &error) const
+
+{
+  ContinuousDistributionData *hist;
+
+
+  error.init();
+
+  if (!histogram) {
+    hist = NULL;
+    error.update(STAT_error[STATR_NO_DATA]);    
+  }
+
+  else {
+    hist = new ContinuousDistributionData(*histogram);
+    hist->distribution = new ContinuousParametricModel(*this, false);
+  }
+
+  return hist;
+}
+
+
+
+/*--------------------------------------------------------------*/
+/**
  *  \brief Construction of a ContinuousParametricModel object from a file.
  *
  *  \param[in] error reference on a StatError object,

@@ -719,6 +719,8 @@ public:
 		return boost::shared_ptr<ContinuousParametricModel>(model);
   }
 
+  WRAP_METHOD0(ContinuousParametricModel, extract_data, ContinuousDistributionData);
+
   //file_ascii_write wrapping
   WRAP_METHOD_FILE_ASCII_WRITE(ContinuousParametricModel);
 
@@ -784,6 +786,9 @@ void class_continuous_parametric_model()
   .def("get_plotable", &StatInterface::get_plotable,
     		return_value_policy< manage_new_object >(),
     		"Return a plotable (no parameters)")
+  .def("extract_data", WRAP::extract_data,
+    		return_value_policy< manage_new_object >(),
+    		"Return the 'data' part of the model")        
   .def("file_ascii_write", WRAP::file_ascii_write,
     		"Return a string containing the object description")
   .def("simulate", WRAP::simulation,
@@ -807,8 +812,21 @@ void class_histogram()
   ;
 }
 
+
+
+class ContinuousDistributionDataWrap
+{
+
+public:
+
+  WRAP_METHOD0(ContinuousDistributionData, extract_model, ContinuousParametricModel);
+
+};
+
 void class_continuous_distribution_data()
 {
+
+  #define WRAP ContinuousDistributionDataWrap
 
   // ContinuousDistributionData
   class_< ContinuousDistributionData, bases< Histogram, StatInterface > >
@@ -818,11 +836,16 @@ void class_continuous_distribution_data()
 
   .def(self_ns::str(self)) // __str__
 
+  .def("extract_model", WRAP::extract_model,
+    		return_value_policy< manage_new_object >(),
+    		"Return model associated with data")        
+
   .def("get_plotable", &StatInterface::get_plotable,
     		return_value_policy< manage_new_object >(),
     		"Return a plotable (no parameters)")
     ;
-    
+
+    #undef WRAP
 
 }
  // class_< Distribution>("_Distribution")

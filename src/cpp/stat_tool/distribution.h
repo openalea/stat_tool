@@ -206,6 +206,8 @@ namespace stat_tool {
     ~ContinuousParametricModel();
     ContinuousParametricModel& operator=(const ContinuousParametricModel &dist);
 
+    ContinuousDistributionData* extract_data(StatError &error) const;
+
     static ContinuousParametricModel* ascii_read(StatError &error , const std::string path);
 
     std::ostream& line_write(std::ostream &os) const;
