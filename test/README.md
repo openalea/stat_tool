@@ -14,7 +14,7 @@ test_dataflow_stat.py                   DONE
 test_data_transform.py                  DONE
 test_distance_matrix.py                 DONE
 test_distribution_functional.py         DONE
-test_distribution.py                    DONE
+test_distribution.py                    ESTIMATE CONTINUOUS DISTRIBUTIONS
 test_error.py                           DONE
 test_estimate.py                        DONE
 test_histogram.py                       DONE

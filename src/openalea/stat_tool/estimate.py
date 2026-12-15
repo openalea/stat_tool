@@ -167,6 +167,28 @@ class EstimateFunctions:
                 return(_DiscreteParametricModel(e, histo))
 
 
+    def estimate_continuous_parametric(data, ident):
+        """ Estimate a parametric continuous distribution (Gaussian,
+        Inverse Gaussian, von Mises, Gamma or zero-inflated Gamma)
+
+        :Parameters:
+          * data (list of float)
+          * ident ("GAUSSIAN", "INVERSE_GAUSSIAN", "GAMMA", "ZERO_INFLATED_GAMMA"
+
+        :Usage:
+
+        .. doctest::
+            :options: +SKIP
+
+            >>> estimate_continuous_parametric(data, ident)
+            >>> Estimate(data, "GAUSSIAN")
+
+        """
+
+        e = continuous_parametric_estimation(data, int(ident_id))
+        return e
+
+
     def estimate_DiscreteMixture(histo, *args, **kargs):
 
 

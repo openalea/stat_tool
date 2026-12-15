@@ -765,8 +765,65 @@ static boost::shared_ptr<ContinuousDistributionData> simulation(const Continuous
       histo = new ContinuousDistributionData(sim.first);
       return boost::shared_ptr<ContinuousDistributionData>(histo);
     }
-};
+static boost::shared_ptr<ContinuousParametricModel> continous_parametric_estimation(const boost::python::list data, 
+                                                                                    int iident)
+  {
+    StatError error;
+    continuous_parametric ident = continuous_parametric(iident);    
+    ContinuousParametricModel *model = NULL;
+    ContinuousParametric *dist = NULL;
+    const int n = boost::python::len(data);
+    int i;
+    bool status = true;
+    std::vector<double> data_v;
+    Reestimation<double> *histo = NULL;
+    ContinuousDistributionData *cont_histogram = NULL;
 
+    error.init();
+
+    if (n > 0) 
+      data_v.resize(n);
+    else {
+      status = false;
+      error.update(STAT_error[STATR_NO_DATA]);
+    }
+    
+    if (status) {
+      for (i = 0; i < n; i++) {
+        extract<double> x(data[i]); 
+        if (x.check()) 
+            data_v[i] = x();
+        else {
+          status = false;
+          error.update(STAT_error[STATR_VARIABLE_TYPE]);
+          ostringstream correction_message;
+          correction_message << " expecting a float or int ";
+          error.correction_update(" at position i: ",
+                                    (correction_message.str()).c_str(),
+                                    1, i+1);} 
+      }
+    }
+    if (!status)
+       stat_tool::wrap_util::throw_error(error);
+    else {
+      histo = new Reestimation<double>();
+      histo->init(n);
+      histo->zero_inflated_gamma_estimation(dist, RENEWAL_NB_ITER);
+      if (dist != NULL) {
+        cont_histogram = new ContinuousDistributionData(data_v);
+        model = new ContinuousParametricModel(*dist, cont_histogram);
+        delete cont_histogram;
+        delete histo;        
+      }
+
+    }
+    return boost::shared_ptr<ContinuousParametricModel>(model);
+  }
+    
+    
+    
+
+};
 
 void class_continuous_parametric_model()
 {
@@ -796,6 +853,8 @@ void class_continuous_parametric_model()
     		"Simulate values and get histogram")
 
     ;
+
+  def("continuous_parametric_estimation", WRAP::continous_parametric_estimation, "Parametric model estimation") ;
 
 #undef WRAP
 
@@ -854,8 +913,8 @@ public:
       }
     }
     if (!status)
-      stat_tool::wrap_util::throw_error(error);
-     else {
+       stat_tool::wrap_util::throw_error(error);
+    else {
         hist = new Histogram(data);
         res = new ContinuousDistributionData(*hist);    
     }

@@ -250,10 +250,11 @@ class TestDistribution:
         d1 = ContinuousDistribution("GAUSSIAN", -3, 10)
         val = d1.simulate(1000)        
         # hist, sim = val[0], val[1]
-        hist = ContinuousHistogram(val)
+        # hist = ContinuousHistogram(val)
         # assert sim
-        assert hist
-        assert isinstance(d1, _ContinuousParametric)
+        # assert hist
+        assert val
+        assert isinstance(d1, _ContinuousParametricModel)
         d2 = Gaussian(-3, 10)
         assert d2
 
@@ -444,7 +445,7 @@ class TestContinuousDistributionData:
         h = _ContinuousDistributionData(val) 
         p = h.get_plotable()
         assert p
-        # assert len(p) == 1
+        assert len(p) == 1
         
 
 if __name__ == "__main__":

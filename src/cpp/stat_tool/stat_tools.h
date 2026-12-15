@@ -1090,7 +1090,7 @@ const double PLOT_RANGE_RATIO = 4.;
     int nb_bin;             ///< number of bins
     double bin_width;       ///< constant bin width
     int max;                ///< maximum value in frequency
-    int *frequency;         ///< frequency for each bin
+    int *frequency;         ///< frequency (counts) for each bin
     int type;               ///< variable type (INT_VALUE/REAL_VALUE)
     double min_value;       ///< minimum value of support
     double max_value;       ///< maximum value of support
