@@ -413,6 +413,40 @@ class TestContinuousModel:
 
         os.remove("test_cont.dat")
 
+class TestContinuousDistributionData:
+    """Test the _ContinuousDistributionData class"""
+
+    def test_constructor_from_values(self):
+        d = _ContinuousParametric(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+        n = 100
+        val = []
+        for i in range(n):
+            val.append(d.simulate())
+        h = _ContinuousDistributionData(val)
+        assert h
+
+    def test_str(self):
+        d = _ContinuousParametric(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+        n = 100
+        val = []
+        for i in range(n):
+            val.append(d.simulate())
+        h = _ContinuousDistributionData(val)
+        s = str(h)
+        assert s
+
+    def test_get_plotable(self):
+        d = _ContinuousParametric(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+        n = 100
+        val = []
+        for i in range(n):
+            val.append(d.simulate())
+        h = _ContinuousDistributionData(val) 
+        p = d.get_plotable()
+        assert p
+        # assert len(p) == 1
+        
+
 if __name__ == "__main__":
 
     m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
@@ -420,7 +454,7 @@ if __name__ == "__main__":
     
     T = TestDistribution()
     T.test_neg_binomial()
-    T.test_gaussian()
+    # T.test_gaussian()
     T.test_gaussian_display()        
     C = TestContinuousModel()
     C.test_constructor_from_ident()
@@ -431,4 +465,7 @@ if __name__ == "__main__":
     C.test_InverseGaussian()
     C.test_VonMises()
     C.test_ZeroInflatedGamma()
-    
+    H = TestContinuousDistributionData()
+    H.test_constructor_from_values()
+    H.test_get_plotable()
+    H.test_str()

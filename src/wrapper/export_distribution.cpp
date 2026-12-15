@@ -819,8 +819,51 @@ class ContinuousDistributionDataWrap
 
 public:
 
-  WRAP_METHOD0(ContinuousDistributionData, extract_model, ContinuousParametricModel);
+  static boost::shared_ptr<ContinuousDistributionData> continuous_distribution_data_from_list(boost::python::list values) 
+  {
+    StatError error;
+    Histogram *hist = NULL;
+    std::vector<double> data;
+    ContinuousDistributionData* res = NULL;
+    bool status = true;
+    const int n = boost::python::len(values);
+    int i;
 
+    error.init();
+
+    if (n > 0) 
+      data.resize(n);
+    else {
+      status = false;
+      error.update(STAT_error[STATR_NO_DATA]);
+    }
+    
+    if (status) {
+      for (i = 0; i < n; i++) {
+        extract<double> x(values[i]); 
+        if (x.check()) 
+            data[i] = x();
+        else {
+          status = false;
+          error.update(STAT_error[STATR_VARIABLE_TYPE]);
+          ostringstream correction_message;
+          correction_message << " expecting a float or int ";
+          error.correction_update(" at position i: ",
+                                    (correction_message.str()).c_str(),
+                                    1, i+1);} 
+      }
+    }
+    if (!status)
+      stat_tool::wrap_util::throw_error(error);
+     else {
+        hist = new Histogram(data);
+        res = new ContinuousDistributionData(*hist);    
+    }
+    return boost::shared_ptr<ContinuousDistributionData>(res);
+  }
+   
+  WRAP_METHOD0(ContinuousDistributionData, extract_model, ContinuousParametricModel);
+  
 };
 
 void class_continuous_distribution_data()
@@ -831,6 +874,8 @@ void class_continuous_distribution_data()
   // ContinuousDistributionData
   class_< ContinuousDistributionData, bases< Histogram, StatInterface > >
   ("_ContinuousDistributionData", "Histogram with Parametric model", init<const ContinuousDistributionData &>())
+
+  .def("__init__", make_constructor(ContinuousDistributionDataWrap::continuous_distribution_data_from_list))
 
   .def(init <const ContinuousDistributionData& >())
 
