@@ -632,7 +632,7 @@ MultiPlotSet* ContinuousParametricModel::get_plotable(const ContinuousDistributi
 MultiPlotSet* ContinuousParametricModel::get_plotable() const
 
 {
-  return get_plotable(histogram);
+    return get_plotable(histogram);
 }
 
 
@@ -681,6 +681,7 @@ std::pair<ContinuousDistributionData, std::vector<double> > ContinuousParametric
   if (error.get_nb_error() == 0) {
     histo1 = new Histogram(res);
     histo = new ContinuousDistributionData(*histo1);
+    histo->distribution = new ContinuousParametricModel(*this);
     delete histo1;
     histo1 = NULL;
   }

@@ -442,7 +442,7 @@ class TestContinuousDistributionData:
         for i in range(n):
             val.append(d.simulate())
         h = _ContinuousDistributionData(val) 
-        p = d.get_plotable()
+        p = h.get_plotable()
         assert p
         # assert len(p) == 1
         

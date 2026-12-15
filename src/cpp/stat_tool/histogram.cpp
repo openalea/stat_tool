@@ -187,7 +187,7 @@ Histogram::Histogram(const std::vector<double> &data, int inb_bin,
     max = 0;
 
     for (i = 0; i < n; i++) {
-      if (data[i] >= min_value + (b + 1) * bin_width) {
+      if (data_copy[i] >= min_value + (b + 1) * bin_width) {
         max = MAX(max, frequency[b]);
         b += 1;
       }
@@ -453,16 +453,20 @@ void Histogram::plotable_write(SinglePlot &plot) const
     value = min_value;
     break;
   case REAL_VALUE :
-    value = min_value + bin_width / 2;
+    // value = min_value + bin_width / 2;
+      value = min_value;
     break;
   }
 
-  plot.add_point(value - bin_width , 0);
+  // plot.add_point(value - bin_width , 0);
+  plot.add_point(value, 0);
   for (i = 0;i < nb_bin;i++) {
-    plot.add_point(value , frequency[i]);
+    plot.add_point(value , frequency[i]/bin_width);
     value += bin_width;
+    plot.add_point(value , frequency[i]/bin_width);
+    plot.add_point(value , 0);
   }
-  plot.add_point(value , 0);
+  // plot.add_point(value , 0);
 }
 
 
