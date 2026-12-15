@@ -808,6 +808,13 @@ static boost::shared_ptr<ContinuousParametricModel> continous_parametric_estimat
     else {
       histo = new Reestimation<double>();
       histo->init(n);
+      for (i = 0; i < n; i++)
+        histo->frequency[i] = data_v[i];
+      
+      histo->nb_element_computation();
+      histo->mean_computation();
+      histo->variance_computation();
+      
       histo->zero_inflated_gamma_estimation(dist, RENEWAL_NB_ITER);
       if (dist != NULL) {
         cont_histogram = new ContinuousDistributionData(data_v);

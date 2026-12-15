@@ -30,6 +30,7 @@ _Distribution = cst._Distribution
 _DiscreteMixture = cst._DiscreteMixture
 _FrequencyDistribution = cst._FrequencyDistribution
 _DiscreteDistributionData = cst._DiscreteDistributionData
+continuous_parametric_estimation = cst.continuous_parametric_estimation
 
 # from enums import likelihood_penalty_type
 # from enums import smoothing_penalty_type
@@ -184,8 +185,8 @@ class EstimateFunctions:
             >>> Estimate(data, "GAUSSIAN")
 
         """
-
-        e = continuous_parametric_estimation(data, int(ident_id))
+        iident = continuous_distribution_identifier_type[ident]
+        e = continuous_parametric_estimation(data, iident)
         return e
 
 
@@ -498,6 +499,7 @@ def Estimate(histo, itype, *args, **kargs):
     .. seealso::
         :func:`~openalea.stat_tool.estimate.EstimateFunctions.estimate_nonparametric`,
         :func:`~openalea.stat_tool.estimate.EstimateFunctions.estimate_parametric`,
+        :func:`~openalea.stat_tool.estimate.EstimateFunctions.estimate_continuous_parametric`,
         :func:`~openalea.stat_tool.estimate.EstimateFunctions.estimate_DiscreteMixture`,
         :func:`~openalea.stat_tool.estimate.EstimateFunctions.estimate_convolution`,
         :func:`~openalea.stat_tool.estimate.EstimateFunctions.estimate_compound`,
@@ -517,6 +519,7 @@ def Estimate(histo, itype, *args, **kargs):
         "MIXTURE" : _FrequencyDistribution.estimate_DiscreteMixture,
         "CONVOLUTION" : _FrequencyDistribution.estimate_convolution,
         "COMPOUND": _FrequencyDistribution.estimate_compound,
+        "ZERO_INFLATED_GAMMA": EstimateFunctions.estimate_continuous_parametric,
         }
     
     CheckType([itype], [str])
@@ -534,7 +537,8 @@ def Estimate(histo, itype, *args, **kargs):
     else:
         fct = fct_map[Type]
 
-        if fct == _FrequencyDistribution.estimate_parametric:
+        if (fct == _FrequencyDistribution.estimate_parametric) or \
+            (fct == EstimateFunctions.estimate_continuous_parametric):
             return fct(histo, Type, *args, **kargs)
         elif fct == _FrequencyDistribution.estimate_DiscreteMixture:
             return fct(histo, *args, **kargs)

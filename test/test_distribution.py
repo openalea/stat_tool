@@ -446,18 +446,23 @@ class TestContinuousDistributionData:
         p = h.get_plotable()
         assert p
         assert len(p) == 1
+
+    def test_estimate_zero_inflated_gamma(self):
+        data = [0, 0, 1.2, 2.5, 2.7, 4.8, 5.1]
+        d = Estimate(data, "ZERO_INFLATED_GAMMA")
+        assert d
         
 
 if __name__ == "__main__":
-
+    
     m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
     myicontinuous = interface(m, "data/continuous1.dist", _ContinuousParametricModel)
     
-    T = TestDistribution()
+    T = TestDistribution()    
     T.test_neg_binomial()
     # T.test_gaussian()
     T.test_gaussian_display()        
-    C = TestContinuousModel()
+    C = TestContinuousModel()    
     C.test_constructor_from_ident()
     C.test_constructor_from_file(myicontinuous)
     C.test_get_plotable()
@@ -465,8 +470,9 @@ if __name__ == "__main__":
     C.test_Gaussian()
     C.test_InverseGaussian()
     C.test_VonMises()
-    C.test_ZeroInflatedGamma()
+    C.test_ZeroInflatedGamma()    
     H = TestContinuousDistributionData()
     H.test_constructor_from_values()
     H.test_get_plotable()
     H.test_str()
+    H.test_estimate_zero_inflated_gamma()
