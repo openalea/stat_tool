@@ -19,6 +19,7 @@ int main(void) {
   double iparameter = 15, iprobability = 0.5;
   DiscreteParametric *d = NULL, *d_cp = NULL;
   DiscreteParametricModel *dm = NULL, *dm_cp = NULL;
+  ContinuousParametricModel *cm = NULL;
   int var, i, j, nb_variable, nb_component;
   std::vector<int> simulated(isimul);
   StatError error;
@@ -33,6 +34,7 @@ int main(void) {
   Distribution *marginal = NULL;
   DiscreteDistributionData *marginal_histo = NULL;*/
   Vectors *vec = NULL;
+  MultiPlotSet *plot = NULL;
 
 
   d = new DiscreteParametric(NEGATIVE_BINOMIAL, iinf_bound, isup_bound, iparameter, iprobability);
@@ -77,6 +79,20 @@ int main(void) {
   d = NULL;
   delete dm_cp;
   dm_cp = NULL;
+
+  cm = new ContinuousParametricModel(GAUSSIAN, -3, 10);
+  plot = cm->get_plotable();
+
+  cout << "Contiuous Parametric Model: " << endl ;
+  cm->ascii_print(cout);
+  cout << endl;
+
+  assert(plot);
+
+  delete plot;
+  plot = NULL;
+  delete cm;
+  cm = NULL;
 
   return 0;
 }

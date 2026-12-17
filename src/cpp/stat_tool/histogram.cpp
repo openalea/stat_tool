@@ -125,6 +125,79 @@ Histogram::Histogram(const FrequencyDistribution &histo)
   max_value = histo.nb_value - 1;
 }
 
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Construction of an Histogram object from a vector of values
+ *
+ *  \param[in] data       data to be histogrammed
+ *  \param[in] inb_bin    number of bins 
+ *  \param[in] dmin_value inf bound of support
+ *  \param[in] dmax_value sup bound of support
+ */
+/*--------------------------------------------------------------*/
+
+Histogram::Histogram(const std::vector<double> &data, int inb_bin,
+                     double dmin_value, double dmax_value)
+: Histogram(0)
+{
+  const int n = data.size(); // sample size
+  int b, i;
+  bool status = true;
+  double min_data = 0.0, max_data = 0.0, // min and max data
+    range = 0.0;
+  std::vector<double> data_copy = std::vector<double>(data);
+  
+  type = REAL_VALUE;
+  nb_element = n;
+
+  if (n <= 0)
+    status = false;
+
+  if ((status) && (inb_bin <= 0))
+    nb_bin = round(log(n)/log(2)+1);
+  else
+    nb_bin = inb_bin;
+  
+  if (status) {
+
+    std::sort(data_copy.begin(), data_copy.end());
+    min_data = data_copy[0];
+    max_data = data_copy[data_copy.size()-1];
+    range = max_data - min_data;
+    if ((dmin_value > min_data) ||
+        (dmin_value == D_INF))
+      min_value = min_data - 0.025 * range;
+    else
+      min_value = dmin_value;
+
+   if ((dmax_value < max_data) ||
+        (dmax_value == D_INF))
+      max_value = max_data + 0.025 * range;
+    else
+      max_value = dmax_value;
+
+    bin_width = (max_value - min_value) / nb_bin;
+
+    frequency = new int[nb_bin];
+    
+    for (b = 0; b < nb_bin; b++)
+      frequency[b] = 0;
+
+    b = 0; // current bin
+    max = 0;
+
+    for (i = 0; i < n; i++) {
+      if (data_copy[i] >= min_value + (b + 1) * bin_width) {
+        max = MAX(max, frequency[b]);
+        b += 1;
+      }
+      frequency[b] += 1;  
+    }
+
+  }
+
+
+}
 
 /*--------------------------------------------------------------*/
 /**
@@ -380,16 +453,20 @@ void Histogram::plotable_write(SinglePlot &plot) const
     value = min_value;
     break;
   case REAL_VALUE :
-    value = min_value + bin_width / 2;
+    // value = min_value + bin_width / 2;
+      value = min_value;
     break;
   }
 
-  plot.add_point(value - bin_width , 0);
+  // plot.add_point(value - bin_width , 0);
+  plot.add_point(value, 0);
   for (i = 0;i < nb_bin;i++) {
-    plot.add_point(value , frequency[i]);
+    plot.add_point(value , frequency[i]/bin_width);
     value += bin_width;
+    plot.add_point(value , frequency[i]/bin_width);
+    plot.add_point(value , 0);
   }
-  plot.add_point(value , 0);
+  // plot.add_point(value , 0);
 }
 
 

@@ -71,8 +71,12 @@ namespace stat_tool {
   typedef std::pair<float, float> Range;
   typedef std::pair<PlotPoint, std::string> Label;
 
-
-  // Class SinglePlot: list of (X, Y) pair with properties
+  /// \brief Class SinglePlot: list of (X, Y) pair with properties
+  /**
+   * Think as a single curve to be displayed within a figure
+   * potentially with other curves (other SinglePlot instances)
+   *
+   * */
 
   class STAT_TOOL_API SinglePlot
   {
@@ -128,7 +132,12 @@ namespace stat_tool {
   };
 
 
-  // Class MultiPlot: set of SinglePlot
+  /// \brief  Class MultiPlot: set of SinglePlot;
+  /**
+   * Think as a set of curves to be displayed
+   * within a same figure
+   *
+   * */
 
   class STAT_TOOL_API MultiPlot
   {
@@ -164,7 +173,11 @@ namespace stat_tool {
   };
 
 
-  // Class MultiPlotSet: list of MultiPlot
+  /// \brief  Class MultiPlotSet: list of MultiPlot;
+  /**
+   * Think as a list of figures
+   *
+   * */
 
   template<typename Type> class TemplateMultiPlotSet
   {

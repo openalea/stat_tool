@@ -120,6 +120,13 @@ const double NB_ASSIGNMENT_PARAMETER = 1.;
     LEAST_SQUARES
   };
 
+  /****************************************************************
+ *
+ *  Function definition
+ */
+
+/// @brief compute geometric mean of values
+static double log_geometric_mean_computation(int nb_zeros, int nb_values, const double *values);
 
 
 /****************************************************************
@@ -225,13 +232,6 @@ const double NB_ASSIGNMENT_PARAMETER = 1.;
                                              int response_type , const Vectors **value_vec) const;
 
     double likelihood_computation(int variable , const ContinuousParametric &dist) const;
-
-    double gamma_estimation(int variable , ContinuousParametric *dist) const;
-    double inverse_gaussian_estimation(int variable , ContinuousParametric *dist) const;
-    double gaussian_estimation(int variable , ContinuousParametric *dist) const;
-    double von_mises_estimation(int variable , ContinuousParametric *dist) const;
-
-    double continuous_parametric_estimation(int variable , continuous_parametric ident) const;
 
     template <typename Type>
     void gamma_estimation(Type **component_vector_count , int variable ,
@@ -391,6 +391,15 @@ const double NB_ASSIGNMENT_PARAMETER = 1.;
     Regression* nearest_neighbor_smoother(StatError &error , int explanatory_variable ,
                                           int response_variable , double span ,
                                           bool weighting = true) const;
+
+    double gamma_estimation(int variable , ContinuousParametric *dist) const;
+    double inverse_gaussian_estimation(int variable , ContinuousParametric *dist) const;
+    double gaussian_estimation(int variable , ContinuousParametric *dist) const;
+    double von_mises_estimation(int variable , ContinuousParametric *dist) const;
+    double zero_inflated_gamma_estimation(int variable , ContinuousParametric *dist) const;
+
+    double continuous_parametric_estimation(int variable , continuous_parametric ident) const;
+
 
     Mixture* mixture_estimation(StatError &error , std::ostream *os , const Mixture &imixt ,
                                 bool known_component = false , bool common_dispersion = false ,

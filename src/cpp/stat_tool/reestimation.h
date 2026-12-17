@@ -178,9 +178,8 @@ namespace stat_tool {
                                     Type *occupancy_survivor , Type *censored_occupancy_survivor ,
                                     bool characteristic_computation = true);
 
-    void gamma_estimation(ContinuousParametric *dist , int iter) const;
-    void zero_inflated_gamma_estimation(ContinuousParametric *dist , int iter) const;
-    void inverse_gaussian_estimation(ContinuousParametric *dist) const;
+    void gamma_estimation(ContinuousParametric *dist, int iter) const;
+    void zero_inflated_gamma_estimation(ContinuousParametric *dist, int iter) const;
   };
 
 

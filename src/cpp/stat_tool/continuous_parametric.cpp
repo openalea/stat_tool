@@ -2140,6 +2140,7 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
   int i;
   int nb_step;
   double histo_scale , step , buff , value , max , *frequency;
+  std::vector<double> values;
 
 
   if (histo1) {
@@ -2162,6 +2163,8 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
       frequency = new double[1];
       frequency[0] = histo_scale;
       max = frequency[0];
+      values.resize(1);
+      values[0] = 0;
     }
 
     else {
@@ -2188,12 +2191,14 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
 
       nb_step = (int)(max_value / step) + 1;
       frequency = new double[nb_step];
+      values.resize(nb_step);
 
       value = 0.;
       max = 0.;
       for (i = 0;i < nb_step;i++) {
         frequency[i] = pdf(dist , value) * histo_scale;
-        value += step;
+        values[i] = value;
+        value += step;        
 
         if (frequency[i] > max) {
           max = frequency[i];
@@ -2229,11 +2234,13 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
     nb_step = (int)(max_value / step) + 1;
     frequency = new double[nb_step];
 
+    values.resize(nb_step);
     value = 0.;
     max = 0.;
     for (i = 0;i < nb_step;i++) {
       frequency[i] = pdf(dist , value) * histo_scale;
-      value += step;
+      values[i] = value;
+      value += step;      
       if (frequency[i] > max) {
         max = frequency[i];
       }
@@ -2274,42 +2281,20 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
     nb_step = (int)(MAX(max_value - location , location - min_value) / step) + 1;
     frequency = new double[nb_step * 2 - 1];
 
-    value = location;
-    i = 0;
-    while (value < MAX(max_value , 2 * location - min_value)) {
-      frequency[i++] = pdf(dist , value) * histo_scale;
-      value += step;
+    values.resize(nb_step * 2 - 1);
+
+    values[0] = min_value;
+    for (i = 1; i < nb_step * 2 - 1; i++) {
+      values[i] = values[i-1] + step;
+      frequency[i] = pdf(dist , values[i]) * histo_scale;
     }
-
-    max = frequency[0];
-
-#   ifdef DEBUG
-    cout << "\nNB_STEP: " << i << " | " << nb_step << endl; 
-#   endif
-
-    nb_step = i;
-    buff = frequency[nb_step - 1];
-    for (i = 0;i < nb_step - 1;i++) {
-      frequency[nb_step - 1 + i] = frequency[i];
-    }
-    frequency[2 * (nb_step - 1)] = buff;
-    for (i = 1;i < nb_step;i++) {
-      frequency[nb_step - 1 - i] = frequency[nb_step - 1 + i];
-    }
-
-    value = location - (nb_step - 1) * step;
-
-#   ifdef DEBUG
-    cout << "\nMIN_VALUE: " << value << " | " << min_value << endl; 
-#   endif
-
-    nb_step = 2 * nb_step - 1;
     break;
   }
 
   case VON_MISES : {
     frequency = new double[VON_MISES_NB_STEP];
     min_value = 0.;
+    values.resize(VON_MISES_NB_STEP);
 
     switch (unit) {
 
@@ -2318,10 +2303,12 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
       step = max_value / VON_MISES_NB_STEP;
 
       value = 0.;
+      
       for (i = 0;i < VON_MISES_NB_STEP;i++) {
         frequency[i] = exp(dispersion * cos((value - location) * M_PI / 180)) * histo_scale /
                        (360 * cyl_bessel_i(0 , dispersion));
-        value += step;
+        values[i] = value;
+        value += step;        
       }
       break;
     }
@@ -2334,6 +2321,7 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
       for (i = 0;i < VON_MISES_NB_STEP;i++) {
         frequency[i] = exp(dispersion * cos(value - location)) * histo_scale /
                        (2 * M_PI * cyl_bessel_i(0 , dispersion));
+        values[i] = value;
         value += step;
       }
       break;
@@ -2355,6 +2343,8 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
       frequency = new double[1];
       frequency[0] = histo_scale;
       max = frequency[0];
+      values.resize(1);
+      values[0] = 0;
     }
 
     else {
@@ -2381,6 +2371,7 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
 
       nb_step = (int)(max_value / step) + 1;
       frequency = new double[nb_step];
+      values.resize(nb_step);
 
       value = 0.;
       frequency[0] = zero_probability * histo_scale;
@@ -2389,6 +2380,7 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
       for (i = 1;i < nb_step;i++) {
         value += step;
         frequency[i] = (1. - zero_probability) * pdf(dist , value) * histo_scale;
+        values[i] = value;
 
         if (frequency[i] > max) {
           max = frequency[i];
@@ -2399,9 +2391,9 @@ void ContinuousParametric::plotable_write(SinglePlot &plot , const Histogram *hi
   }
   }
 
-  for (i = 0;i < nb_step;i++) {
-    plot.add_point(value , frequency[i]);
-    value += step;
+  for (i = 0;i < values.size();i++) {
+    plot.add_point(values[i] , frequency[i]);
+    // value += step;
   }
 
   delete [] frequency;
@@ -3879,6 +3871,131 @@ double Vectors::von_mises_estimation(int variable , ContinuousParametric *dist) 
 
 /*--------------------------------------------------------------*/
 /**
+ *  \brief Compute geometric mean of values with repeated zeros
+ *
+ *  \param[in] nb_zeros   number of repeated zeros
+ *  \param[in] nb_values  size of array values
+ *  \param[in] values     values
+ *  \return               geometric mean
+ */
+/*--------------------------------------------------------------*/
+
+static double log_geometric_mean_computation(int nb_zeros, int nb_values, const double *values)
+
+{
+  int i;
+  double log_geometric_mean = D_DEFAULT;
+
+
+  if (nb_values - nb_zeros > 0) {
+    log_geometric_mean = 0.;
+    for (i = 0;i < nb_values;i++) {
+      log_geometric_mean += values[i] * log(i);
+    }
+    log_geometric_mean /= (nb_values - nb_zeros);
+  }
+
+  return log_geometric_mean;
+}
+
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Estimation of the parameters of a zero-inflated Gamma distribution.
+ *
+ *  \param[in] variable variable index,
+ *  \param[in] dist     pointer on a ContinuousParametric object.
+ *
+ *  \return             log-likelihood of the estimated distribution.
+ */
+/*--------------------------------------------------------------*/
+
+double Vectors::zero_inflated_gamma_estimation(int variable , ContinuousParametric *dist) const
+
+{
+  
+  double nb_zeros = 0;
+  int i;
+  double *vec = new double[nb_vector];
+
+  switch (type[variable]) {
+
+    // convert values to double and compute number of zeros
+    case INT_VALUE : {
+      for (i = 0;i < nb_vector;i++) {
+        if (int_vector[i][variable] == 0)
+          nb_zeros += 1;
+        vec[i] = int_vector[i][variable];
+      }
+      break;
+    }
+    case REAL_VALUE : {
+      for (i = 0;i < nb_vector;i++) {
+        if (real_vector[i][variable] == 0)
+          nb_zeros += 1;
+        vec[i] = real_vector[i][variable];
+      }
+      break;
+    }
+  }
+
+  if (nb_zeros / nb_vector > GAMMA_ZERO_FREQUENCY_THRESHOLD) {
+    dist->zero_probability = 1.;
+    dist->shape = D_DEFAULT;
+    dist->scale = D_DEFAULT;
+  }
+
+  else {
+    double bmean , bvariance , buff , diff , log_geometric_mean;
+
+
+    dist->zero_probability = nb_zeros / nb_vector;
+
+    bmean = mean[variable];
+    bmean = bmean * nb_vector / (nb_vector - nb_zeros);
+
+    bvariance = 0.;
+
+    if (nb_vector - nb_zeros > 0) {
+      for (i = 0; i < nb_vector;i++) {
+        diff = vec[i] - bmean;
+        bvariance += diff * diff;
+      }
+      bvariance /= (nb_vector - nb_zeros);
+    }
+
+    if (bvariance > 0.) {
+      // Hawang & Huang (2012), Ann. Inst. Statist. Math. 54(4), 840-847
+
+      buff = bmean * bmean / bvariance;
+      if (buff > GAMMA_INVERSE_SAMPLE_SIZE_FACTOR / (double)(nb_vector - nb_zeros)) {
+        dist->shape = buff - 1. / (double)(nb_vector - nb_zeros);
+      }
+      else {
+        dist->shape = buff;
+      }
+      dist->scale = bmean / dist->shape;
+
+      if ((dist->shape >= GAMMA_SHAPE_PARAMETER_THRESHOLD) &&
+          (nb_vector - nb_zeros < GAMMA_FREQUENCY_THRESHOLD)) {
+            log_geometric_mean = log_geometric_mean_computation(nb_zeros, nb_vector, vec);
+
+        diff = log(bmean) - log_geometric_mean;
+        dist->shape = (1 + sqrt(1 + 4 * diff / 3)) / (4 * diff);
+        dist->scale = bmean / dist->shape;
+      }
+    }
+
+    else {
+      dist->shape = GAMMA_MIN_SHAPE_PARAMETER;
+      dist->scale = GAMMA_DEFAULT_SCALE_PARAMETER;
+    }
+  }
+  delete [] vec;
+}
+
+/*--------------------------------------------------------------*/
+/**
  *  \brief Estimation of the parameters of a continuous parametric distribution.
  *
  *  \param[in] variable variable index,
@@ -3934,13 +4051,14 @@ double Vectors::continuous_parametric_estimation(int variable , continuous_param
 
 /*--------------------------------------------------------------*/
 /**
- *  \brief Simulation using a continuous distribution.
+ *  \brief Simulation using a continuous distribution 
+ * (may modify) the instance
  *
  *  \return generated value.
  */
 /*--------------------------------------------------------------*/
 
-double ContinuousParametric::simulation()
+double ContinuousParametric::simulation_non_const() 
 
 {
   int i;
@@ -4096,5 +4214,54 @@ double ContinuousParametric::simulation()
   return value;
 }
 
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Simulation using a continuous distribution 
+ *
+ *  \return generated value.
+ */
+/*--------------------------------------------------------------*/
+
+double ContinuousParametric::simulation() const
+{
+  
+  ContinuousParametric *dist = new ContinuousParametric(*this);
+  double val;
+
+  val = dist->simulation_non_const();
+
+  delete dist;
+  return val;
+}
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Simulation of sample using a continuous distribution 
+ *
+ *  \return generated values.
+ */
+/*--------------------------------------------------------------*/
+
+std::vector<double> ContinuousParametric::simulation(StatError& error, int sample_size) const
+{
+  ContinuousParametric *dist = NULL;
+  std::vector<double> val(0);
+  int i;
+
+  error.init();
+
+  if (sample_size <= 0)
+      error.update(STAT_error[STATR_SAMPLE_SIZE]);
+  else  {
+      dist = new ContinuousParametric(*this);
+      val.resize(sample_size);
+      for (i = 0; i < sample_size; i++)
+        val[i] = dist->simulation_non_const();
+      delete dist;
+  }
+
+  return val;
+}
 
 };  // namespace stat_tool

@@ -141,3 +141,4 @@ if __name__ == "__main__":
     myi.data = data()
 
     test_save(myi)
+    test_constructor_from_file(myi)

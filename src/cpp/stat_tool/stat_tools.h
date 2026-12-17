@@ -1068,7 +1068,12 @@ const double PLOT_RANGE_RATIO = 4.;
     double likelihood_computation(const FrequencyDistribution &histo , int min_interval) const
     { return histo.likelihood_computation(*this , min_interval); }
 
-    double simulation();
+
+    double simulation_non_const();
+
+    double simulation() const;
+
+    std::vector<double> simulation(StatError& error, int sample_size) const;
   };
 
 
@@ -1085,7 +1090,7 @@ const double PLOT_RANGE_RATIO = 4.;
     int nb_bin;             ///< number of bins
     double bin_width;       ///< constant bin width
     int max;                ///< maximum value in frequency
-    int *frequency;         ///< frequency for each bin
+    int *frequency;         ///< frequency (counts) for each bin
     int type;               ///< variable type (INT_VALUE/REAL_VALUE)
     double min_value;       ///< minimum value of support
     double max_value;       ///< maximum value of support
@@ -1096,6 +1101,8 @@ const double PLOT_RANGE_RATIO = 4.;
     Histogram(const FrequencyDistribution &histo);
     Histogram(const Histogram &histo)
     { copy(histo); }
+    Histogram(const std::vector<double> &data, int inb_bin = 0,
+              double dmin_value = D_INF, double dmax_value = D_INF);
     ~Histogram();
     Histogram& operator=(const Histogram &histo);
 

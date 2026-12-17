@@ -4,8 +4,6 @@
 
 histo done
 vector done
-
-.. todo:: sequence and markov
 """
 
 __version__ = "$Id$"

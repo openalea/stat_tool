@@ -3,11 +3,26 @@
 
 __version__ = "$Id$"
 
-from .tools import DISABLE_PLOT, interface
+try:
+    from .tools import DISABLE_PLOT, interface
+    from .tools import robust_path as get_shared_data
+except ImportError:
+    from tools import DISABLE_PLOT, interface
+    from tools import robust_path as get_shared_data
 
-from openalea.stat_tool._stat_tool import _DiscreteParametricModel
 
-from openalea.stat_tool import Estimate
+from openalea.stat_tool._stat_tool import (
+    _DiscreteParametricModel,
+    _ContinuousParametric,
+    _ContinuousParametricModel,
+    _ContinuousDistributionData    
+    )
+
+from openalea.stat_tool import (
+    Estimate,
+    enums
+)
+
 from openalea.stat_tool.distribution import (
     Binomial,
     Distribution,
@@ -17,9 +32,11 @@ from openalea.stat_tool.distribution import (
     ToDistribution,
     ToHistogram,
     Uniform,
+    ContinuousDistribution,
+    Gaussian,
     set_seed,
 )
-from openalea.stat_tool.histogram import Histogram
+from openalea.stat_tool.histogram import Histogram, ContinuousHistogram
 
 import pytest
 
@@ -34,13 +51,40 @@ def data():
 def myi(data):
     return interface(data, "data/distribution1.dist", Distribution)
 
+@pytest.fixture
+def myicontinuous():
+    m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+    assert m
+    return interface(m, "data/continuous1.dist", _ContinuousParametricModel)
 
+def test_constructor_from_file(myicontinuous):
+    myicontinuous.constructor_from_file()
 
-def test_constructor_from_file(myi):
-    myi.constructor_from_file()
+def test_constructor_from_file_failure(myicontinuous):
+    myicontinuous.constructor_from_file_failure()
 
-def test_constructor_from_file_failure(myi):
-    myi.constructor_from_file_failure()
+def test_display(myicontinuous):
+    myicontinuous.display()
+    myicontinuous.display_versus_ascii_write()
+    myicontinuous.display_versus_str()
+
+def test_plot(myicontinuous):
+    myicontinuous.plot()
+
+def test_save(myicontinuous):
+    myicontinuous.save()
+
+def test_plot_write(myicontinuous):
+    myicontinuous.plot_write()
+
+def test_file_ascii_write(myicontinuous):
+    myicontinuous.file_ascii_write()
+
+def test_spreadsheet_write(myicontinuous):
+    myicontinuous.spreadsheet_write()
+
+def test_print(myicontinuous):
+    myicontinuous.print_data()
 
 def test_constructors():
     h = Histogram([1, 2, 3, 4, 5, 6, 1, 2, 3])
@@ -196,6 +240,24 @@ class TestDistribution:
         m = d.simulate(1000).extract_model()
         assert isinstance(m, _DiscreteParametricModel)
 
+    def test_gaussian_display(self):
+        """Display a Gaussian distribution"""
+        d1 = ContinuousDistribution("GAUSSIAN", -3, 10)
+        assert(d1.display()[1:9]) == "GAUSSIAN"
+
+    def test_gaussian(self):
+        set_seed(0)
+        d1 = ContinuousDistribution("GAUSSIAN", -3, 10)
+        val = d1.simulate(1000)        
+        # hist, sim = val[0], val[1]
+        # hist = ContinuousHistogram(val)
+        # assert sim
+        # assert hist
+        assert val
+        assert isinstance(d1, _ContinuousParametricModel)
+        d2 = Gaussian(-3, 10)
+        assert d2
+
     def test_multinomial(self):
         """Test multinomial (i.e. categorical) distribution"""
         set_seed(0)
@@ -284,3 +346,133 @@ class TestDistribution:
         assert s1 == s3
         #return s1, s2, s3
 
+class TestContinuousModel:
+    """Test the _ContinuousParametricModel class (data-less model)"""
+
+    def test_constructor_from_ident(self):
+        m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+        assert m
+        assert isinstance(m, _ContinuousParametric)
+
+    def test_constructor_from_file(self, myicontinuous):
+        m = myicontinuous.constructor_from_file()
+        assert m
+        lines = [l for l in str(m).splitlines() if l.strip()]
+        assert lines[0] == "GAUSSIAN   MEAN : -3   STANDARD_DEVIATION : 3"
+        assert "variance: 9" in lines[-1]
+
+    def test_Gamma(self):
+        from openalea.stat_tool.distribution import Gamma
+        d = Gamma(0.2, 1.3)
+        assert d
+        assert d.get_plotable()
+
+    def test_Gaussian(self):
+        from openalea.stat_tool.distribution import Gaussian
+        d = Gaussian(-3, 10)
+        assert d
+        assert d.get_plotable()
+
+    def test_InverseGaussian(self):
+        from openalea.stat_tool.distribution import InverseGaussian
+        d = InverseGaussian(1, 10)
+        assert d
+        assert d.get_plotable()
+
+    def test_VonMises(self):
+        from openalea.stat_tool.distribution import VonMises
+        d = VonMises(-3,10)
+        assert d
+        assert d.get_plotable()
+
+    def test_ZeroInflatedGamma(self):
+        from openalea.stat_tool.distribution import ZeroInflatedGamma
+        d = ZeroInflatedGamma(0.2, 1.3, 0.2)
+        assert d
+        assert d.get_plotable()
+
+    def test_str(self):
+        m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+        s = str(m)
+        assert "GAUSSIAN" in s
+        assert "MEAN : -3" in s
+        assert "STANDARD_DEVIATION : 10" in s
+
+    def test_get_plotable(self):
+        from openalea.stat_tool.distribution import VonMises
+        m = VonMises(-3,10)
+        p = m.get_plotable()
+        assert p
+        assert len(p) == 1
+
+    def test_save_roundtrip(self):
+        m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+        m.save("test_cont.dat")
+        m2 = _ContinuousParametricModel("test_cont.dat")
+        assert str(m) == str(m2)
+        import os
+
+        os.remove("test_cont.dat")
+
+class TestContinuousDistributionData:
+    """Test the _ContinuousDistributionData class"""
+
+    def test_constructor_from_values(self):
+        d = _ContinuousParametric(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+        n = 100
+        val = []
+        for i in range(n):
+            val.append(d.simulate())
+        h = _ContinuousDistributionData(val)
+        assert h
+
+    def test_str(self):
+        d = _ContinuousParametric(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+        n = 100
+        val = []
+        for i in range(n):
+            val.append(d.simulate())
+        h = _ContinuousDistributionData(val)
+        s = str(h)
+        assert s
+
+    def test_get_plotable(self):
+        d = _ContinuousParametric(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+        n = 100
+        val = []
+        for i in range(n):
+            val.append(d.simulate())
+        h = _ContinuousDistributionData(val) 
+        p = h.get_plotable()
+        assert p
+        assert len(p) == 1
+
+    def test_estimate_zero_inflated_gamma(self):
+        data = [0, 0, 1.2, 2.5, 2.7, 4.8, 5.1]
+        d = Estimate(data, "ZERO_INFLATED_GAMMA")
+        assert d
+        
+
+if __name__ == "__main__":
+    
+    m = _ContinuousParametricModel(2, -3., 10., 0., enums.angle_unit["RADIAN"])
+    myicontinuous = interface(m, "data/continuous1.dist", _ContinuousParametricModel)
+    
+    T = TestDistribution()    
+    T.test_neg_binomial()
+    # T.test_gaussian()
+    T.test_gaussian_display()        
+    C = TestContinuousModel()    
+    C.test_constructor_from_ident()
+    C.test_constructor_from_file(myicontinuous)
+    C.test_get_plotable()
+    C.test_Gamma()
+    C.test_Gaussian()
+    C.test_InverseGaussian()
+    C.test_VonMises()
+    C.test_ZeroInflatedGamma()    
+    H = TestContinuousDistributionData()
+    H.test_constructor_from_values()
+    H.test_get_plotable()
+    H.test_str()
+    H.test_estimate_zero_inflated_gamma()
