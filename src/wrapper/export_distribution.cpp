@@ -27,6 +27,7 @@
 
 #include "stat_tool/distribution.h"
 #include "stat_tool/stat_label.h"
+#include "stat_tool/vectors.h"
 
 #include <boost/python.hpp>
 // definition of boost::python::len
@@ -765,7 +766,8 @@ static boost::shared_ptr<ContinuousDistributionData> simulation(const Continuous
       histo = new ContinuousDistributionData(sim.first);
       return boost::shared_ptr<ContinuousDistributionData>(histo);
     }
-static boost::shared_ptr<ContinuousParametricModel> continous_parametric_estimation(const boost::python::list data, 
+
+static boost::shared_ptr<ContinuousParametricModel>  continous_parametric_estimation(const boost::python::list data, 
                                                                                     int iident)
   {
     StatError error;
@@ -776,8 +778,11 @@ static boost::shared_ptr<ContinuousParametricModel> continous_parametric_estimat
     int i;
     bool status = true;
     std::vector<double> data_v;
-    Reestimation<double> *histo = NULL;
-    ContinuousDistributionData *cont_histogram = NULL;
+    ContinuousDistributionData *histo = NULL;
+    std::vector<int> *iidentifier = NULL;
+    const std::vector<std::vector<int> > int_vector(0);
+    std::vector<std::vector<double> > *real_vector = NULL;
+    Vectors *vec = NULL;
 
     error.init();
 
@@ -802,29 +807,61 @@ static boost::shared_ptr<ContinuousParametricModel> continous_parametric_estimat
                                     (correction_message.str()).c_str(),
                                     1, i+1);} 
       }
-    }
+    }    
     if (!status)
        stat_tool::wrap_util::throw_error(error);
     else {
-      histo = new Reestimation<double>();
-      histo->init(n);
-      for (i = 0; i < n; i++)
-        histo->frequency[i] = data_v[i];
-      
-      histo->nb_element_computation();
-      histo->mean_computation();
-      histo->variance_computation();
-      
-      histo->zero_inflated_gamma_estimation(dist, RENEWAL_NB_ITER);
+      real_vector = new std::vector<std::vector<double> >(n);
+      iidentifier = new std::vector<int>(n);
+
+       for (i = 0; i < n; i++) {
+          (*real_vector)[i].push_back(data_v[i]);
+          (*iidentifier)[i] = i;
+       }
+        
+      vec = new Vectors(n, *iidentifier, 0, 1, int_vector, *real_vector);
+      dist = new ContinuousParametric(ident);
+
+      switch (ident) {
+        case GAMMA :
+          vec-> gamma_estimation(0, dist);
+          break;
+
+        case GAUSSIAN :
+          vec->gaussian_estimation(0, dist);
+          break;
+
+        case INVERSE_GAUSSIAN :
+          vec->inverse_gaussian_estimation(0,  dist);
+          break;
+
+        case VON_MISES :
+          vec->von_mises_estimation(0, dist);
+          break;
+
+        case ZERO_INFLATED_GAMMA : 
+          vec->zero_inflated_gamma_estimation(0, dist);
+          break;
+
+        default:
+          delete dist;
+          error.update(STAT_error[STATR_VALUE]);
+          ostringstream correction_message;
+          correction_message << " bad continuous distribution type ";
+          error.correction_update(" : ",
+                                    (correction_message.str()).c_str(),
+                                    1, ident);}           
       if (dist != NULL) {
-        cont_histogram = new ContinuousDistributionData(data_v);
-        model = new ContinuousParametricModel(*dist, cont_histogram);
-        delete cont_histogram;
+        histo = new ContinuousDistributionData(data_v);
+        model = new ContinuousParametricModel(*dist, histo);
         delete histo;        
+        delete iidentifier;
+        delete real_vector;
+        delete vec;
       }
 
     }
-    return boost::shared_ptr<ContinuousParametricModel>(model);
+    return boost::shared_ptr<ContinuousParametricModel> (model);
   }
     
     

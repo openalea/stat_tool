@@ -3871,6 +3871,131 @@ double Vectors::von_mises_estimation(int variable , ContinuousParametric *dist) 
 
 /*--------------------------------------------------------------*/
 /**
+ *  \brief Compute geometric mean of values with repeated zeros
+ *
+ *  \param[in] nb_zeros   number of repeated zeros
+ *  \param[in] nb_values  size of array values
+ *  \param[in] values     values
+ *  \return               geometric mean
+ */
+/*--------------------------------------------------------------*/
+
+static double log_geometric_mean_computation(int nb_zeros, int nb_values, const double *values)
+
+{
+  int i;
+  double log_geometric_mean = D_DEFAULT;
+
+
+  if (nb_values - nb_zeros > 0) {
+    log_geometric_mean = 0.;
+    for (i = 0;i < nb_values;i++) {
+      log_geometric_mean += values[i] * log(i);
+    }
+    log_geometric_mean /= (nb_values - nb_zeros);
+  }
+
+  return log_geometric_mean;
+}
+
+
+/*--------------------------------------------------------------*/
+/**
+ *  \brief Estimation of the parameters of a zero-inflated Gamma distribution.
+ *
+ *  \param[in] variable variable index,
+ *  \param[in] dist     pointer on a ContinuousParametric object.
+ *
+ *  \return             log-likelihood of the estimated distribution.
+ */
+/*--------------------------------------------------------------*/
+
+double Vectors::zero_inflated_gamma_estimation(int variable , ContinuousParametric *dist) const
+
+{
+  
+  double nb_zeros = 0;
+  int i;
+  double *vec = new double[nb_vector];
+
+  switch (type[variable]) {
+
+    // convert values to double and compute number of zeros
+    case INT_VALUE : {
+      for (i = 0;i < nb_vector;i++) {
+        if (int_vector[i][variable] == 0)
+          nb_zeros += 1;
+        vec[i] = int_vector[i][variable];
+      }
+      break;
+    }
+    case REAL_VALUE : {
+      for (i = 0;i < nb_vector;i++) {
+        if (real_vector[i][variable] == 0)
+          nb_zeros += 1;
+        vec[i] = real_vector[i][variable];
+      }
+      break;
+    }
+  }
+
+  if (nb_zeros / nb_vector > GAMMA_ZERO_FREQUENCY_THRESHOLD) {
+    dist->zero_probability = 1.;
+    dist->shape = D_DEFAULT;
+    dist->scale = D_DEFAULT;
+  }
+
+  else {
+    double bmean , bvariance , buff , diff , log_geometric_mean;
+
+
+    dist->zero_probability = nb_zeros / nb_vector;
+
+    bmean = mean[variable];
+    bmean = bmean * nb_vector / (nb_vector - nb_zeros);
+
+    bvariance = 0.;
+
+    if (nb_vector - nb_zeros > 0) {
+      for (i = 0; i < nb_vector;i++) {
+        diff = vec[i] - bmean;
+        bvariance += diff * diff;
+      }
+      bvariance /= (nb_vector - nb_zeros);
+    }
+
+    if (bvariance > 0.) {
+      // Hawang & Huang (2012), Ann. Inst. Statist. Math. 54(4), 840-847
+
+      buff = bmean * bmean / bvariance;
+      if (buff > GAMMA_INVERSE_SAMPLE_SIZE_FACTOR / (double)(nb_vector - nb_zeros)) {
+        dist->shape = buff - 1. / (double)(nb_vector - nb_zeros);
+      }
+      else {
+        dist->shape = buff;
+      }
+      dist->scale = bmean / dist->shape;
+
+      if ((dist->shape >= GAMMA_SHAPE_PARAMETER_THRESHOLD) &&
+          (nb_vector - nb_zeros < GAMMA_FREQUENCY_THRESHOLD)) {
+            log_geometric_mean = log_geometric_mean_computation(nb_zeros, nb_vector, vec);
+
+        diff = log(bmean) - log_geometric_mean;
+        dist->shape = (1 + sqrt(1 + 4 * diff / 3)) / (4 * diff);
+        dist->scale = bmean / dist->shape;
+      }
+    }
+
+    else {
+      dist->shape = GAMMA_MIN_SHAPE_PARAMETER;
+      dist->scale = GAMMA_DEFAULT_SCALE_PARAMETER;
+    }
+  }
+  delete [] vec;
+}
+
+/*--------------------------------------------------------------*/
+/**
  *  \brief Estimation of the parameters of a continuous parametric distribution.
  *
  *  \param[in] variable variable index,

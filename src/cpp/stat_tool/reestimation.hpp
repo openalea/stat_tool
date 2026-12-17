@@ -2154,7 +2154,6 @@ void Reestimation<Type>::gamma_estimation(ContinuousParametric *dist , int iter)
   }
 }
 
-
 /*--------------------------------------------------------------*/
 /**
  *  \brief Estimation of a zero-inflated gamma distribution on the basis of
@@ -2255,39 +2254,6 @@ void Reestimation<Type>::zero_inflated_gamma_estimation(ContinuousParametric *di
       dist->shape = GAMMA_MIN_SHAPE_PARAMETER;
       dist->scale = GAMMA_DEFAULT_SCALE_PARAMETER;
     }
-  }
-}
-
-
-/*--------------------------------------------------------------*/
-/**
- *  \brief Estimation of an inverse Gaussian distribution on the basis of
- *         a frequency distribution.
- *
- *  \param[in] dist continuous distribution.
- */
-/*--------------------------------------------------------------*/
-
-template <typename Type>
-void Reestimation<Type>::inverse_gaussian_estimation(ContinuousParametric *dist) const
-
-{
-  int i;
-
-
-  if (mean > 0.) {
-    dist->location = mean;
-
-    dist->scale = 0.;
-    for (i = MIN(offset , 1);i < nb_value;i++) {
-      dist->scale += frequency[i] * (1. / (double)i - 1. / mean);
-    }
-    dist->scale = nb_element / dist->scale;
-  }
-
-  else {
-    dist->location = D_DEFAULT;
-    dist->scale = D_DEFAULT;
   }
 }
 
